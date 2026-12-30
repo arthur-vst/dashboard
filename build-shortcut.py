@@ -4,7 +4,7 @@ They must be signed on a Mac before an iPhone accepts them:
   shortcuts sign --mode anyone --input Desk.shortcut --output signed/Desk.shortcut"""
 import os, plistlib, sys, uuid
 
-HEALTH = [('Dietary Energy', 'kcal'), ('Protein', 'protein'), ('Carbohydrates', 'carbs'), ('Total Fat', 'fat'), ('Water', 'water'),
+HEALTH = [('Dietary Calories', 'kcal'), ('Protein', 'protein'), ('Carbohydrates', 'carbs'), ('Total Fat', 'fat'), ('Water', 'water'),
           ('Sleep', 'sleep'), ('Resting Heart Rate', 'resting'), ('Heart Rate Variability', 'hrv')]
 DAYS_BACK, DAYS_AHEAD = 3, 30
 DAY = 16  # NSCalendarUnitDay
