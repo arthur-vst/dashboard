@@ -1,1 +1,24 @@
-/* focus */
+/* the floating line, and room for it under the page */
+.focus-line{display:flex;align-items:center;gap:10px;min-width:0;padding:0!important}
+.focus-line .note-clip{font-weight:400}
+#dock [data-dock=focus]{max-width:min(420px,calc(100% - 32px))}
+body:has([data-dock=focus]) main{padding-bottom:calc(var(--nav) + 100px)}
+
+/* the full sheet */
+.focus-face{min-height:58dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+.focus-face .meter{width:100%;max-width:320px;margin:10px 0}
+.focus-on{font-size:20px;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.focus-time{font-size:clamp(64px,23vw,112px);line-height:1;font-weight:400;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.focus-time .unit{font-size:.3em;letter-spacing:0;font-weight:400}
+.focus-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}.focus-btns .btn{min-height:50px;border-radius:25px}
+
+/* the page */
+.focus-sums{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.focus-big{font-variant-numeric:tabular-nums;margin-top:6px}
+.focus-go{width:100%;min-height:50px;border-radius:25px;margin-top:22px}
+[data-f=focus-start] .f{margin-top:20px}[data-f=focus-start] .f>span{display:block;margin-bottom:6px;font-size:15px;color:var(--soft)}
+#focus-notes .chip{max-width:100%;min-width:0;font-weight:400}
+.focus-own{display:none}[data-radio]:has([data-v=own][aria-pressed=true])+.focus-own{display:block}
+.focus-face .small{text-wrap:balance}
+#dock [data-dock=focus] .icon{flex:none}
+@media(max-width:350px){.focus-btns .btn,[data-f=focus-start] .f .chip,dialog .f:has(.focus-own) .chip{padding:0 13px}.focus-btns{gap:6px}}
