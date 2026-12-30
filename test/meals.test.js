@@ -1,4 +1,6 @@
-const test = require('node:test'), assert = require('node:assert/strict'), M = require('../meals.js');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as M from '../js/logic/meals.js';
 const goals = M.PRESETS.maintain, t = M.targets(goals, 30, 35), plan = (n = 7, pool = M.RECIPES, r = {}) => M.pickPlan(pool, t.lunch, t.dinner, 45, 1, n, r);
 
 test('every recipe uses known ingredients and has a method', () => {

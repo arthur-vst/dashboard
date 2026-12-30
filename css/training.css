@@ -1,0 +1,6 @@
+/* training */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.week div{border-radius:14px;min-height:74px;padding:9px 1px;text-align:center;font-size:13px;color:var(--soft);line-height:1.3}
+.week b{display:block;color:var(--ink);font-size:17px}.week .plan{background:var(--fill)}.week .hit{background:var(--ink);color:var(--on)}.week .hit b{color:var(--on)}
+.set{display:grid;grid-template-columns:18px 1fr 1fr 44px;gap:8px;align-items:center;margin-top:8px}
+.set label{position:relative}.set label span{position:absolute;right:14px;top:12px;color:var(--soft);pointer-events:none}

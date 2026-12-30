@@ -10,21 +10,30 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>Desk</title>
+<script src="js/theme.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/core.css">
+<link rel="stylesheet" href="css/today.css">
+<link rel="stylesheet" href="css/notes.css">
+<link rel="stylesheet" href="css/habits.css">
+<link rel="stylesheet" href="css/calendar.css">
+<link rel="stylesheet" href="css/focus.css">
+<link rel="stylesheet" href="css/training.css">
+<link rel="stylesheet" href="css/meals.css">
+<link rel="stylesheet" href="css/life.css">
+<link rel="stylesheet" href="css/money.css">
+<link rel="stylesheet" href="css/journal.css">
+<link rel="stylesheet" href="css/settings.css">
 </head>
 <body>
 <main id="view" tabindex="-1"></main>
-<div id="rest" hidden></div>
+<div id="dock"></div>
 <nav id="nav" aria-label="Sections"></nav>
 <dialog id="sheet"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript>Desk needs JavaScript to run.</noscript>
-<script src="logic.js"></script>
-<script src="meals.js"></script>
-<script src="sample.js"></script>
-<script src="app.js"></script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>

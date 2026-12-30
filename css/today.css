@@ -1,0 +1,10 @@
+/* battery */
+.battery{position:relative;height:92px;margin:24px 12px 14px 0;border-radius:22px;background:var(--fill);padding:6px}
+.battery::after{content:"";position:absolute;right:-11px;top:31px;width:7px;height:30px;border-radius:0 5px 5px 0;background:var(--fill2)}
+.battery .fill{height:100%;width:max(14px,var(--e));border-radius:16px;background:var(--ink)}
+.battery b{position:absolute;top:50%;left:24px;transform:translateY(-50%);font-size:44px;line-height:1;font-weight:400;letter-spacing:-.04em;color:var(--on);pointer-events:none}
+.battery.low b{left:calc(var(--e) + 22px);color:var(--ink)}
+.battery.high .fill{background:var(--up)}.battery.weak .fill{background:var(--warn)}.battery.empty .fill{background:var(--down)}
+.battery input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.battery:has(:focus-visible){outline:2px solid var(--ink);outline-offset:4px}
+

@@ -1,0 +1,8 @@
+/* month */
+.month{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;text-align:center;margin-top:6px}
+.month span{font-size:14px;color:var(--soft);padding-bottom:6px}
+.month button{width:46px;height:50px;border-radius:16px;display:flex;flex-direction:column;align-items:center;padding-top:9px;gap:4px;font-variant-numeric:tabular-nums}
+.month .out{color:var(--soft)}.month .now{font-weight:500;background:var(--fill)}
+.month [aria-pressed=true]{background:var(--ink);color:var(--on)}
+.month u{display:flex;gap:3px;height:5px}.month u i{width:5px;height:5px;border-radius:50%;background:currentColor}
+

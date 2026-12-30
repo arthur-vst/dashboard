@@ -1,0 +1,7 @@
+/* notes */
+.note{display:block;background:var(--fill);border-radius:18px;padding:14px;text-align:left}
+.note .t{display:block;width:100%;text-align:left;font-weight:500;line-height:1.25}
+.note small{display:block;font-size:14px;line-height:1.35;margin-top:6px;color:var(--soft)}
+.note.done .t{text-decoration:line-through;color:var(--soft)}
+.note .tick{margin:-10px 0 0 -10px}
+.wall{columns:2;column-gap:10px}.wall .note{break-inside:avoid;margin-bottom:10px}
