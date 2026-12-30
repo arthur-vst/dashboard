@@ -1,0 +1,26 @@
+/* The guide. The picture follows the blocks of the Shortcuts app, in Desk's own greys. */
+.guide{padding-bottom:60px}
+.guide h1{margin:6px 0 14px}
+.guide ol{padding-left:28px}.guide li{margin:14px 0;padding-left:4px}
+.guide li p{margin:8px 0}
+.guide a:not(.link):not(.btn){color:inherit;text-underline-offset:3px}
+.guide details{border-top:1px solid var(--line)}.guide details>summary{min-height:52px;color:var(--ink);justify-content:space-between}
+.guide details p{color:var(--soft);padding-bottom:14px;margin:0}
+.guide .g-old{border-bottom:1px solid var(--line);margin-top:20px}.guide .g-old p{padding:0}.guide .g-old ol{margin-bottom:18px}
+.copy code{white-space:pre-wrap}
+.g-eg{background:var(--fill);border-radius:14px;padding:12px 14px;font-size:15px;overflow-wrap:anywhere}
+#said{margin-top:14px}
+.g-toast{bottom:20px;padding:14px 18px}
+
+.sc{background:var(--fill);border-radius:22px;padding:14px;margin:16px 0 10px}
+.sc-b{position:relative;background:var(--sheet);border-radius:14px;padding:11px 13px;font-size:16px;line-height:1.75}
+.sc-b+.sc-b{margin-top:14px}
+.sc-b+.sc-b::before{content:"";position:absolute;top:-14px;left:23px;width:2px;height:14px;background:var(--mute)}
+.sc .sc-in{margin-left:20px}.sc .sc-in::before{left:3px}
+.sc p{margin:0;max-width:none}
+.sc-i{display:inline-grid;place-items:center;width:24px;height:24px;margin-right:9px;border-radius:7px;background:var(--ink);color:var(--on);font-style:normal;font-size:14px;font-weight:500;line-height:1;vertical-align:middle;margin-top:-3px}
+.sc-i:empty{background:var(--mute)}
+.sc u{text-decoration:none;background:var(--fill2);border-radius:7px;padding:2px 7px;overflow-wrap:normal;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.sc-r{border-top:1px solid var(--line);margin-top:7px!important;padding-top:7px}
+.sc-t{margin-top:7px!important;border-top:1px solid var(--line);padding-top:7px;overflow-wrap:anywhere}
+.sc-off{display:inline-block;width:38px;height:23px;border-radius:12px;background:var(--fill2);vertical-align:-5px;margin-left:6px;position:relative}.sc-off::after{content:"";position:absolute;left:2px;top:2px;width:19px;height:19px;border-radius:50%;background:var(--sheet)}

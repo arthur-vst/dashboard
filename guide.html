@@ -9,69 +9,126 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<title>Connect Health to Desk</title>
+<title>Connect your calendars to Desk</title>
+<script src="js/theme.js"></script>
+<link rel="icon" href="icon-180.png">
 <link rel="stylesheet" href="css/core.css">
+<link rel="stylesheet" href="css/guide.css">
 </head>
 <body>
 <main class="guide">
 <p><a class="link" href="./">Back to Desk</a></p>
-<h1 style="margin-top:14px">Connect Health and your calendars</h1>
-<p>You build one shortcut on your iPhone. Each time you tap it, it reads your data and opens Desk with it. Start with Health, check that it works, then add your calendars.</p>
+<h1>Connect your calendars</h1>
+<p>You build one small shortcut on your iPhone. When you tap it, it reads your next 60 days and opens Desk with them. It takes about ten minutes, once.</p>
 <p class="soft">Names can differ a little with your iOS version and language. Pick the closest match.</p>
 
-<h2>Before you start</h2>
-<p>Open the Health app and check that sleep from Zepp and food from Yazio appear there. If something is missing, turn it on inside that app's Apple Health settings. Desk can only show what Health has.</p>
-
-<h2>1. Read your Health data</h2>
+<details class="g-old"><summary>I already have a Desk shortcut</summary>
+<p>The one that read Health is no longer needed. Don't repair it, start fresh:</p>
 <ol>
-<li>Open the Shortcuts app, tap +, and name the shortcut Desk.</li>
-<li>Add a <b>List</b> with these items, spelled exactly like this:
-<ul class="list" id="types"></ul></li>
-<li>Add <b>Repeat with Each</b>, using the <b>List</b>.</li>
-<li>Inside it, add <b>Find Health Samples</b>. For Type, choose the variable <b>Repeat Item</b>. Add the filter <b>Start Date is in the last 3 days</b>. Set Group by to <b>None</b>. Leave Fill Missing and Limit off.</li>
-<li>Below that, still inside, add a second <b>Repeat with Each</b>, using <b>Health Samples</b>.</li>
-<li>Inside the second repeat, add a <b>Text</b> action with this line. The grey parts are variables. Repeat Item is the name from your list. Repeat Item 2 is the Health entry: tap it to choose the detail.
-<p><span class="var">Repeat Item</span> <b>|</b> <span class="var">Repeat Item 2: Start Date</span> <b>|</b> <span class="var">Repeat Item 2: End Date</span> <b>|</b> <span class="var">Repeat Item 2: Value</span></p></li>
-<li>Tap each date in that line, set Date Format to <b>ISO 8601</b> and turn on <b>Include ISO 8601 Time</b>.</li>
-<li>Between the two End Repeats, add <b>Add to Variable</b>. Put <b>Repeat Results</b> into a variable named <b>Lines</b>.</li>
-</ol>
-<p>For sleep, Value is the sleep stage. Desk leaves out time awake and time in bed.</p>
+<li>In Shortcuts, rename the old one to <b>Old</b>.</li>
+<li>Build the new one below.</li>
+<li>When it works, touch and hold the old one and delete it.</li>
+<li>If the old one has an icon on your Home Screen, remove that too.</li>
+</ol></details>
 
-<h2>2. Send it to Desk</h2>
+<h2>What you will build</h2>
+<p>Seven actions, from top to bottom. Come back to this picture whenever you are unsure.</p>
+<div class="sc" role="img" aria-label="The finished shortcut. Find Calendar Events where Start Date is in the next 60 days, sorted by Start Date. Repeat with each item in Calendar Events. Text: Start Date, End Date, Calendar and Title with bars between them. End Repeat. Combine Repeat Results with New Lines. URL Encode Combined Text. Text: the address of Desk followed by URL Encoded Text. Open that Text.">
+  <div class="sc-b"><p><i class="sc-i">1</i><b>Find</b> <u>All Calendar Events</u> where</p><p class="sc-r"><u>Start Date</u> <u>is in the next</u> <u>60</u> <u>days</u></p><p class="sc-r">Sort by <u>Start Date</u></p><p class="sc-r">Limit <span class="sc-off"></span></p></div>
+  <div class="sc-b"><p><i class="sc-i">2</i><b>Repeat</b> with each item in <u>Calendar Events</u></p></div>
+  <div class="sc-b sc-in"><p><i class="sc-i">3</i><b>Text</b></p><p class="sc-t"><u>Start Date</u> | <u>End Date</u> | <u>Calendar</u> | <u>Title</u></p></div>
+  <div class="sc-b"><p><i class="sc-i"></i><b>End Repeat</b></p></div>
+  <div class="sc-b"><p><i class="sc-i">4</i><b>Combine</b> <u>Repeat Results</u> with <u>New Lines</u></p></div>
+  <div class="sc-b"><p><i class="sc-i">5</i><b>URL</b> <u>Encode</u> <u>Combined Text</u></p></div>
+  <div class="sc-b"><p><i class="sc-i">6</i><b>Text</b></p><p class="sc-t"><span data-addr></span><u>URL Encoded Text</u></p></div>
+  <div class="sc-b"><p><i class="sc-i">7</i><b>Open</b> <u>Text</u></p></div>
+</div>
+<p class="small soft">Grey words are choices or variables. You pick them from a list, you don't type them.</p>
+
+<h2>1. Find your events</h2>
 <ol>
-<li>Below the last End Repeat, add <b>Combine Text</b>. Combine <b>Lines</b> with <b>New Lines</b>.</li>
-<li>Add <b>URL Encode</b>, using the combined text.</li>
-<li>Add a <b>Text</b> action. Paste this address, then insert the URL Encoded Text right after it, with no space.
-<div class="copy"><code id="addr"></code><button class="btn" data-copy="#addr">Copy</button></div></li>
-<li>Add <b>Open URLs</b>, using that text.</li>
-<li>Tap play and allow access to Health. Desk opens and says what it received. Compare today's calories with Yazio before going on.</li>
-</ol>
-
-<h2>3. Workouts</h2>
-<p>For workouts, look for an action named <b>Find Workouts</b>. If you have it, add it above Combine Text with its own Repeat with Each. Use the line from step 1, but type the word <b>workout</b> first and put the workout's type in place of Value. Add Repeat Results to <b>Lines</b>. If you don't, log workouts in Desk.</p>
-
-<h2>4. Add your calendars</h2>
-<ol>
-<li>Above Combine Text, add <b>Find Calendar Events</b> with the filter <b>Start Date is in the next 30 days</b>.</li>
-<li>Add <b>Repeat with Each</b>, and inside it a <b>Text</b> action with this line. Set both dates to ISO 8601 with time, as before.
-<p><b>event |</b> <span class="var">Start Date</span> <b>|</b> <span class="var">End Date</span> <b>|</b> <span class="var">Calendar</span> <b>|</b> <span class="var">Title</span></p></li>
-<li>Below End Repeat, add Repeat Results to the variable <b>Lines</b>.</li>
-<li>Desk sorts calendars into Perso, Travail, Famille and Fêtes by name. Change that in Desk's Settings if one lands in the wrong place.</li>
+<li>Open the <b>Shortcuts</b> app and tap <b>+</b>.</li>
+<li>Tap the name at the top and rename it <b>Desk</b>, exactly like that.</li>
+<li>Search for <b>Find Calendar Events</b> and add it.</li>
+<li>If there is no filter yet, tap <b>Add Filter</b>. Make it say <b>Start Date is in the next 60 days</b>.</li>
+<li>Set <b>Sort by</b> to <b>Start Date</b>.</li>
+<li>Leave <b>Limit</b> off.</li>
 </ol>
 
-<h2>5. Put it on your Home Screen</h2>
+<h2>2. Write one line per event</h2>
 <ol>
-<li>In Shortcuts, open the Desk shortcut's details and choose <b>Add to Home Screen</b>. Use this icon every time you open Desk.</li>
-<li>Don't also add the web page from Safari. An iPhone can keep separate data for each, so your notes would be split in two.</li>
+<li>Add <b>Repeat with Each</b>. It should say <b>Calendar Events</b>. A block named <b>End Repeat</b> comes with it.</li>
+<li>Add a <b>Text</b> action and drag it between those two blocks.</li>
+<li>Tap in the text and choose the variable <b>Repeat Item</b> above the keyboard.</li>
+<li>Tap the <b>Repeat Item</b> you just added and choose <b>Start Date</b>.</li>
+<li>Still in that panel, set <b>Date Format</b> to <b>ISO 8601</b>.</li>
+<li>Turn on <b>Include ISO 8601 Time</b>. Without it Desk doesn't get the hours.</li>
+<li>Tap after it and paste a bar:
+<div class="copy"><code id="bar"> | </code><button class="btn" data-copy="#bar" aria-label="Copy the bar">Copy</button></div></li>
+<li>Do the same for <b>End Date</b>, with the same date format, and paste a bar.</li>
+<li>Add <b>Repeat Item</b> again, choose <b>Calendar</b>, and paste a bar.</li>
+<li>Add <b>Repeat Item</b> once more and choose <b>Title</b>.</li>
 </ol>
+
+<h2>3. Put the lines together</h2>
+<ol>
+<li>Add <b>Combine Text</b> below <b>End Repeat</b>, not inside the repeat.</li>
+<li>Check that it says <b>Repeat Results</b> with <b>New Lines</b>.</li>
+</ol>
+
+<h2>4. Try it</h2>
+<ol>
+<li>Add <b>Show Content</b> at the end. Older iPhones call it Show Result.</li>
+<li>Tap play. Allow access to your calendars.</li>
+<li>You should see one line per event, like this:
+<p class="g-eg">2027-01-04T09:30:00+01:00 | 2027-01-04T10:30:00+01:00 | Travail | Team call</p></li>
+<li>If a line looks different, paste it in the box under <a href="#check">Check your lines</a>.</li>
+<li>When it looks right, delete <b>Show Content</b>.</li>
+</ol>
+
+<h2>5. Send them to Desk</h2>
+<ol>
+<li>Add <b>URL Encode</b>. It should say <b>Combined Text</b>.</li>
+<li>Add another <b>Text</b> action and paste this address:
+<div class="copy"><code id="addr" data-addr></code><button class="btn" data-copy="#addr" aria-label="Copy the address">Copy</button></div></li>
+<li>Right after the <b>=</b>, with no space, insert the variable <b>URL Encoded Text</b>.</li>
+<li>Add <b>Open URLs</b>. It should use that last <b>Text</b>.</li>
+<li>Tap play. Desk opens and says how many events arrived.</li>
+</ol>
+
+<h2>6. Put it on your Home Screen</h2>
+<ol>
+<li>Open the details of the shortcut (the <b>i</b> or the arrow by its name) and tap <b>Add to Home Screen</b>.</li>
+<li>Always open Desk with this icon.</li>
+</ol>
+<p>Don't also add the web page itself from Safari. On iPhone, Safari and a Home Screen web page keep separate data, so your notes would end up in two places.</p>
+
+<h2>Every morning by itself</h2>
+<p class="soft">If you like. The icon is enough.</p>
+<ol>
+<li>In Shortcuts, tap <b>Automation</b>, then <b>+</b>.</li>
+<li>Choose <b>Time of Day</b>, a time, and <b>Daily</b>. Pick a moment when you are on your phone, because it opens Desk on the screen.</li>
+<li>Choose <b>Run Immediately</b>, so it doesn't ask first.</li>
+<li>Choose your <b>Desk</b> shortcut.</li>
+</ol>
+
+<h2 id="check">Check your lines</h2>
+<p>Paste what <b>Show Content</b> gave you. Nothing is saved or sent.</p>
+<textarea id="lines" rows="4" aria-label="Your lines" placeholder="2027-01-04T09:30:00+01:00 | …" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+<div id="said" role="status" aria-live="polite"></div>
 
 <h2>If something looks wrong</h2>
-<p><b>Nothing arrives.</b> Health can't be read while the iPhone is locked. Unlock it and tap the icon again.</p>
-<p><b>A number is too high.</b> Two apps may write the same thing to Health. In Find Health Samples, add a filter for one Source, such as Zepp for sleep.</p>
-<p><b>Some lines could not be read.</b> Desk's Settings shows them. The usual cause is a date that isn't set to ISO 8601.</p>
-<p style="margin-top:28px"><a class="btn main" href="./">Back to Desk</a></p>
+<details><summary>Nothing opens, or Safari stays empty</summary><p>The address may be too long. In <b>Find Calendar Events</b>, change 60 days to 30.</p></details>
+<details><summary>Desk opens but no events arrive</summary><p>Check that <b>URL Encoded Text</b> comes right after the = sign. Then check that Shortcuts may use your calendars, in the iPhone's Settings under Privacy &amp; Security, Calendars.</p></details>
+<details><summary>Every event lasts all day</summary><p>The hours are missing. Tap Start Date in the first Text action and turn on <b>Include ISO 8601 Time</b>. Do the same for End Date.</p></details>
+<details><summary>Every line is the same event, or there is only one</summary><p>The first Text action must sit between <b>Repeat with Each</b> and <b>End Repeat</b>, and <b>Combine Text</b> below them, using <b>Repeat Results</b>.</p></details>
+<details><summary>Some lines could not be read</summary><p>Desk's Settings shows them. A title written on two lines arrives as two lines: Desk keeps the first and reports the second. A bar inside a title is fine.</p></details>
+<details><summary>An event I'm in the middle of is missing</summary><p>The shortcut only reads events that have yet to start. Once Desk has received an event it keeps it after it starts.</p></details>
+<details><summary>My notes are gone</summary><p>You are probably looking at Desk in another place, such as a Home Screen web page or another browser. Open it with the shortcut's icon.</p></details>
+<details><summary>A calendar has the wrong category</summary><p>Desk sorts calendars into Perso, Travail, Famille and Fêtes by name. You can change that in Desk's Settings.</p></details>
+<p class="gap2"><a class="btn main" href="./">Back to Desk</a></p>
 </main>
-<div id="toast" role="status" aria-live="polite" style="bottom:20px"></div>
-<script src="guide.js"></script>
+<div id="toast" class="g-toast" role="status" aria-live="polite"></div>
+<script type="module" src="guide.js"></script>
 </body>
 </html>
