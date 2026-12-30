@@ -1,1 +1,21 @@
 /* habits */
+.habit-dots{gap:4px;flex:none}
+.tick .ring{width:28px;height:28px}.ring circle{fill:none;stroke:var(--mute);stroke-width:2}.ring .on{stroke:var(--ink);stroke-width:2.5;transform:rotate(-90deg);transform-origin:center}.ring text{fill:var(--ink);font-size:13px;font-weight:500}
+.habit-up svg{transform:rotate(90deg)}.habit-down svg{transform:rotate(-90deg)}.icon:disabled{opacity:.3}
+.grid13.habit-all i{background:var(--fill)}.grid13.habit-all .no{background:none}
+.grid13.habit-all .l1{background:color-mix(in srgb,var(--ink) 22%,var(--bg))}.grid13.habit-all .l2{background:color-mix(in srgb,var(--ink) 52%,var(--bg))}.grid13.habit-all .l3{background:var(--ink)}
+.habit-key{display:flex;align-items:center;gap:8px;margin-top:14px}.habit-key .grid13{grid-template-rows:none;margin-left:8px}.habit-key .grid13:first-child{margin-left:0}
+.habit-do{min-height:50px;border-radius:25px;padding:0 24px;gap:12px}
+.habit-ok{width:7px;height:12px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(42deg)}
+.habit-cal>div{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;text-align:center}.habit-cal>div>span{font-size:13px;color:var(--soft);padding-bottom:4px}
+.habit-cal button{width:100%;height:46px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.habit-cal button span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--fill)}
+.habit-cal .rest span{background:none}.habit-cal [aria-pressed=true] span{background:var(--ink);color:var(--on)}.habit-cal .part span{box-shadow:inset 0 0 0 2px var(--ink)}
+.habit-cal button:disabled span{background:none;color:var(--mute)}
+/* Right to left on the outside only, so that it opens on the latest weeks. */
+.habit-year{direction:rtl;overflow-x:auto;margin:0 -20px;padding:2px 20px 6px;scrollbar-width:none}.habit-year::-webkit-scrollbar{display:none}
+.habit-year>div{direction:ltr;width:max-content}
+.habit-year .names{display:grid;grid-template-columns:repeat(53,16px);font-size:12px;color:var(--soft);height:20px}.habit-year .names span{white-space:nowrap;width:0}
+.habit-year .grid13{gap:3px}.habit-year .grid13 i{width:13px;height:13px;border-radius:4px}.habit-year .part{background:var(--mute)}
+.habit-pct{display:inline-block;min-width:52px}
+@media(max-width:350px){.habit-dots i{width:6px;height:6px}.habit-cal{margin:0 -14px}}
