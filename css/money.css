@@ -1,1 +1,22 @@
 /* money */
+.mny-head{margin-bottom:0}.mny-head .link{flex:none}
+.mny-hero{margin-top:14px;font-size:clamp(38px,13.5vw,54px);font-variant-numeric:tabular-nums}
+.mny-change{margin-top:8px}.mny-note{margin-top:6px}
+.mny-chart{user-select:none;-webkit-user-select:none}.mny-chart svg{touch-action:pan-y;overflow:visible}
+.mny-chart .chartline{font-variant-numeric:tabular-nums}
+.mny-ends{display:flex;justify-content:space-between;font-size:13px;margin-top:6px}
+.mny-ln{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.mny-pt{fill:currentColor;stroke:var(--bg);stroke-width:2}.mny-at{stroke:var(--fill2)}
+.mny-split{display:flex;gap:3px;height:10px;margin-top:14px}.mny-split i{border-radius:5px;background:var(--ink);min-width:6px}.mny-split i+i{flex:1;background:var(--mute)}
+.mny-key{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:15px}
+.mny-pot{padding:6px 0}.mny-meter{display:block;height:6px;border-radius:3px;background:var(--fill2);margin:10px 0 8px;overflow:hidden}.mny-meter i{display:block;height:100%;border-radius:3px;background:var(--ink)}
+.mny-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mny-quick .chip{padding:0}.mny-quick :disabled{color:var(--mute)}
+.mny-ahead+.mny-ahead{margin-top:28px}.mny-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.mny-new{margin-top:20px;font-variant-numeric:tabular-nums}
+.mny-people .chip{font-size:22px;font-weight:400;min-width:48px;padding:0}.mny-people output{min-width:44px;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}
+.mny-who{display:grid;grid-template-columns:1.6fr 1fr;gap:8px;margin-top:8px}
+.mny-share{padding:8px 0;font-variant-numeric:tabular-nums}#mny-out>span{display:block}#mny-out>.mny-share{display:flex}
+[data-a=money-banks]{white-space:normal;max-width:100%;padding-block:6px}
+.mny-pot .row{flex-wrap:wrap;gap:2px 10px}.mny-pot .row .t1{flex:1 1 40%}
+/* a long name without spaces as the title of a sheet */
+dialog:has([data-a^=money-]) h2{min-width:0;overflow-wrap:anywhere}
