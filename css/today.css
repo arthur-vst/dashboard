@@ -1,3 +1,10 @@
+.today-card{overflow-anchor:none}
+.today-card .t1,.day-clash,.day-whole p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.today-card .day-clash{-webkit-line-clamp:4}
+.today-top{margin-bottom:0;align-items:flex-start}.today-top h1 span{display:block}
+.today-news{margin-top:10px}.today-first,.today-eve{margin-top:28px}
+.today-first .link{display:inline-flex;align-items:center}
+@media(max-width:374px){.today-top h1{font-size:26px}.today-top h1 span{white-space:nowrap}}
+
 /* battery */
 .battery{position:relative;height:92px;margin:24px 12px 14px 0;border-radius:22px;background:var(--fill);padding:6px}
 .battery::after{content:"";position:absolute;right:-11px;top:31px;width:7px;height:30px;border-radius:0 5px 5px 0;background:var(--fill2)}
@@ -8,3 +15,21 @@
 .battery input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
 .battery:has(:focus-visible){outline:2px solid var(--ink);outline-offset:4px}
 
+/* the day at a glance */
+.day-hours{position:relative;height:18px;margin-bottom:6px;font-size:13px;line-height:18px;color:var(--soft);font-variant-numeric:tabular-nums}
+.day-hours span{position:absolute;transform:translateX(-50%)}.day-hours .first{transform:none}.day-hours .last{transform:translateX(-100%)}
+.day-track{position:relative;height:72px;background:var(--fill);border-radius:12px;cursor:pointer}
+.day-track button{position:absolute;min-width:7px;padding:1px}
+.day-track button i{display:block;height:100%;border-radius:5px;background:var(--ink)}
+.day-track .past i{background:var(--mute)}
+.day-track .soft-slot i{background:var(--bg);border:1.5px solid var(--ink)}.day-track .soft-slot.past i{border-color:var(--mute)}
+.day-track button:focus-visible{outline-offset:1px;z-index:1}
+/* now: visible on the pale track and on a black block alike */
+.day-track u{position:absolute;top:-5px;bottom:-5px;width:4px;margin-left:-2px;background:var(--ink);border:solid var(--bg);border-width:0 1px;pointer-events:none}
+.day-under{position:relative;height:3px;margin-top:9px}.day-under i{position:absolute;height:3px;min-width:7px;border-radius:2px;background:var(--ink)}
+.day-cur{margin-top:8px;display:flex;min-height:48px}
+.day-free{margin-top:10px;text-wrap:pretty}.day-whole{margin-bottom:14px}.day-whole p+p{margin-top:4px}
+.today-eve .day-hours{margin-top:18px}.today-eve .day-clash{margin-top:18px}
+.day-plan{margin-top:16px}.day-plan p+.row{margin-top:10px}.day-plan .btn+.link{padding:0 8px}
+.day-then{margin-top:28px}.day-then section{margin-top:0}.day-wait{margin-top:10px}
+.day-clash{border-left:2px solid var(--ink);padding-left:12px;margin:4px 0 10px}
