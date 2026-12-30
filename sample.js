@@ -25,5 +25,8 @@ window.sampleState = function (today) {
   const hist = (a, s) => [150, 120, 90, 60, 30, 8].map((n, i) => ({ d: D(-n), v: a + s * i + (i % 2 ? s * .6 : 0) }));
   st.accounts = [{ id: 'a1', name: 'BoursoBank', kind: 'cash', hist: hist(2100, 90) }, { id: 'a2', name: 'Trade Republic cash', kind: 'cash', hist: hist(900, 40) }, { id: 'a3', name: 'Trade Republic investments', kind: 'invest', hist: hist(5200, 310) }];
   st.lastImport = { at: Date.now() - 24e5, got: { kcal: 3, protein: 3, carbs: 3, fat: 3, water: 3, sleep: 3, resting: 3, hrv: 3, event: 8, workout: 1 }, bad: [], badCount: 0 };
+  const M = window.M, goal = M.targets(st.settings, 30, 35), slot = m => ({ id: m.recipe.id, scale: m.scale });
+  st.meals = { from: 'today', days: 7, people: 1, lunch: 30, dinner: 35, budget: 50, veg: false, start: D(-2), got: { riz: 1 }, ratings: { curry_poulet: 'like' }, extra: [],
+    plan: M.pickPlan(M.RECIPES, goal.lunch, goal.dinner, 50, 1, 7, {}).map(d => ({ lunch: slot(d.lunch), dinner: slot(d.dinner) })) };
   return st;
 };
