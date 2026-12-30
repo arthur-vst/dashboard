@@ -1,0 +1,24 @@
+# Desk: design
+
+Approved in conversation on 30 December 2026.
+
+**Why:** one place on an iPhone for tasks (instead of paper post-its), calendar, habits, workouts, sleep, food and money, fed by the iPhone Health app, with the data staying on the phone.
+
+**Approaches**
+- Web page plus an Apple shortcut (picked): free, no Mac. Updates when the shortcut is tapped.
+- Native iPhone app: reads Health directly, but needs a Mac and a paid developer account to be reliable.
+- Private online page: allows Gmail, Finary and an AI coach, but the data is not local.
+
+**How data arrives:** the shortcut reads Health and Calendar, writes one line per sample
+(`metric | start | end | value`), and opens the page with those lines after `#h=`. Browsers never send that part of an address to the server. The page stores it in the browser and clears the address.
+
+**Rules**
+- Never show missing data as zero. Show what was rejected in an import.
+- A night belongs to the day of waking up. Overlapping sleep records are merged, not added.
+- Water added by tapping is added to the water from Health.
+- Low energy keeps important and timed tasks. The rest wait for tomorrow, and nothing is deleted.
+- The page's security policy blocks it from sending data anywhere.
+
+**Not included:** bank sync, Gmail, AI coach, writing to Health or Calendar, notifications.
+
+**Look (changed 30 December 2026):** white, or black when the iPhone is in dark mode, in the spirit of Trade Republic: large plain numbers, pill buttons, simple lists, the iPhone's own font. Color only for up, down and delete. Categories are told apart by a letter and their name.

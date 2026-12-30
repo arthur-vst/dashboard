@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Connect Health to Desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="guide">
+<p><a class="link" href="./">Back to Desk</a></p>
+<h1 style="margin-top:14px">Connect Health and your calendars</h1>
+<p>You build one shortcut on your iPhone. Each time you tap it, it reads your data and opens Desk with it. Start with calories only, check that it works, then add the rest.</p>
+<p class="soft">Names can differ a little with your iOS version and language. Pick the closest match.</p>
+
+<h2>Before you start</h2>
+<p>Open the Health app and check that sleep from Zepp and food from Yazio appear there. If something is missing, turn it on inside that app's Apple Health settings. Desk can only show what Health has.</p>
+
+<h2>1. Read your calories</h2>
+<ol>
+<li>Open the Shortcuts app, tap +, and name the shortcut Desk.</li>
+<li>Add the action <b>Find Health Samples</b>. Set Type to <b>Dietary Energy</b>. Add the filter <b>Start Date is in the last 3 days</b>. Leave Limit off.</li>
+<li>Add <b>Repeat with Each</b>. It should repeat over Health Samples.</li>
+<li>Inside the repeat, add a <b>Text</b> action and build this line. The grey parts are variables: insert Repeat Item, tap it, then choose which detail to use.
+<p><b>kcal |</b> <span class="var">Start Date</span> <b>|</b> <span class="var">End Date</span> <b>|</b> <span class="var">Value</span></p></li>
+<li>Tap each date in that line, set Date Format to <b>ISO 8601</b> and turn on <b>Include ISO 8601 Time</b>.</li>
+<li>Below End Repeat, add <b>Add to Variable</b>. Put <b>Repeat Results</b> into a variable named <b>Lines</b>.</li>
+</ol>
+
+<h2>2. Send it to Desk</h2>
+<ol>
+<li>Add <b>Combine Text</b>. Combine <b>Lines</b> with <b>New Lines</b>.</li>
+<li>Add <b>URL Encode</b>, using the combined text.</li>
+<li>Add a <b>Text</b> action. Paste this address, then insert the URL Encoded Text right after it, with no space.
+<div class="copy"><code id="addr"></code><button class="btn" data-copy="#addr">Copy</button></div></li>
+<li>Add <b>Open URLs</b>, using that text.</li>
+<li>Tap play and allow access to Health. Desk opens and says what it received. Compare today's calories with Yazio before going on.</li>
+</ol>
+
+<h2>3. Add the rest</h2>
+<p>For each line below, copy the block from step 1 and place it above Combine Text. Change the Type, and change the first word of the Text line.</p>
+<div id="types"></div>
+<p>For sleep, Value is the sleep stage. Desk leaves out time awake and time in bed.</p>
+<p>For workouts, look for an action named <b>Find Workouts</b>. If you have it, use it with the word <b>workout</b> and the workout's type in place of Value. If you don't, log workouts in Desk.</p>
+
+<h2>4. Add your calendars</h2>
+<ol>
+<li>Above Combine Text, add <b>Find Calendar Events</b> with the filter <b>Start Date is in the next 30 days</b>.</li>
+<li>Add <b>Repeat with Each</b>, and inside it a <b>Text</b> action with this line. Set both dates to ISO 8601 with time, as before.
+<p><b>event |</b> <span class="var">Start Date</span> <b>|</b> <span class="var">End Date</span> <b>|</b> <span class="var">Calendar</span> <b>|</b> <span class="var">Title</span></p></li>
+<li>Below End Repeat, add Repeat Results to the variable <b>Lines</b>.</li>
+<li>Desk sorts calendars into Perso, Travail, Famille and Fêtes by name. Change that in Desk's Settings if one lands in the wrong place.</li>
+</ol>
+
+<h2>5. Put it on your Home Screen</h2>
+<ol>
+<li>In Shortcuts, open the Desk shortcut's details and choose <b>Add to Home Screen</b>. Use this icon every time you open Desk.</li>
+<li>Don't also add the web page from Safari. An iPhone can keep separate data for each, so your notes would be split in two.</li>
+</ol>
+
+<h2>If something looks wrong</h2>
+<p><b>Nothing arrives.</b> Health can't be read while the iPhone is locked. Unlock it and tap the icon again.</p>
+<p><b>A number is too high.</b> Two apps may write the same thing to Health. In Find Health Samples, add a filter for one Source, such as Zepp for sleep.</p>
+<p><b>Some lines could not be read.</b> Desk's Settings shows them. The usual cause is a date that isn't set to ISO 8601.</p>
+<p style="margin-top:28px"><a class="btn main" href="./">Back to Desk</a></p>
+</main>
+<div id="toast" role="status" aria-live="polite" style="bottom:20px"></div>
+<script src="guide.js"></script>
+</body>
+</html>
