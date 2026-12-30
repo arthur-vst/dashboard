@@ -52,8 +52,8 @@
   const catOf = ev => S.calMap[ev.cal] || L.guessCat(ev.cal);
 
   /* ---------- today ---------- */
-  /* Green above 80, yellow under 20, red under 10. */
-  const charge = e => 'battery' + (e < 45 ? ' low' : '') + (e > 80 ? ' high' : e < 10 ? ' empty' : e < 20 ? ' weak' : '');
+  /* Green from 80 up, yellow from 20 down, red from 10 down. */
+  const charge = e => 'battery' + (e < 45 ? ' low' : '') + (e >= 80 ? ' high' : e <= 10 ? ' empty' : e <= 20 ? ' weak' : '');
   function energyText(p, e) {
     if (!p.keep.length && !p.rest.length) return 'Nothing due today.';
     if (!p.rest.length) return e >= 90 ? 'Full day. Everything stays on.' : 'Everything due today still fits.';
