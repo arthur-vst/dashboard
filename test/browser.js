@@ -25,6 +25,7 @@ process.env.TZ = 'Europe/Paris';
       const c = await make(), p = await c.newPage(); await p.goto(URL0);
       await p.fill('[name=q]', 'dentiste demain 11h\nfinish the deck today 2h\npay rent today !'); await p.click('.btn:has-text("Add")');
       assert.equal(await p.locator('#daylist .strong li').count(), 2);
+      for (const [v, k] of [['85', 'high'], ['80', ''], ['20', ''], ['10', 'weak'], ['5', 'empty']]) { await p.locator('#bat input').fill(v); assert.equal((await p.getAttribute('#bat', 'class')).replace(/battery| low|\s/g, ''), k, v); }
       await p.locator('#bat input').fill('15'); assert.equal(await p.locator('#daylist .strong li').count(), 1); assert.match(await p.innerText('#daylist'), /Waiting until tomorrow \(1\)/);
       await p.click('#daylist .strong .tick'); assert.equal(await p.locator('#daylist .strong li').count(), 0);
       await p.click('#toast button'); assert.equal(await p.locator('#daylist .strong li').count(), 1);

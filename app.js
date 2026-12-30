@@ -52,6 +52,8 @@
   const catOf = ev => S.calMap[ev.cal] || L.guessCat(ev.cal);
 
   /* ---------- today ---------- */
+  /* Green above 80, yellow under 20, red under 10. */
+  const charge = e => 'battery' + (e < 45 ? ' low' : '') + (e > 80 ? ' high' : e < 10 ? ' empty' : e < 20 ? ' weak' : '');
   function energyText(p, e) {
     if (!p.keep.length && !p.rest.length) return 'Nothing due today.';
     if (!p.rest.length) return e >= 90 ? 'Full day. Everything stays on.' : 'Everything due today still fits.';
@@ -85,7 +87,7 @@
     const s = sleepOf(t), k = foodOf(t, 'kcal'), w = waterOf(t);
     const hs = S.habits.filter(h => L.habitDue(h, t));
     return `<header class="head" style="margin:0"><h1>${dt(t, { weekday: 'long' })}<br><span class="soft">${dt(t, { day: 'numeric', month: 'long' })}</span></h1><button class="icon" data-a="settings" aria-label="Settings">${svg('gear')}</button></header>
-    <div class="battery${e < 45 ? ' low' : ''}" id="bat" style="--e:${e}%"><div class="fill"></div><b>${e}%</b><input type="range" min="5" max="100" step="5" value="${e}" aria-label="Your energy today" aria-valuetext="${e} percent"></div>
+    <div class="${charge(e)}" id="bat" style="--e:${e}%"><div class="fill"></div><b>${e}%</b><input type="range" min="5" max="100" step="5" value="${e}" aria-label="Your energy today" aria-valuetext="${e} percent"></div>
     <p id="etext">${energyText(p, e)}</p>
     ${capture('dentist tue 11am')}
     ${fresh ? `<section class="panel"><h2>Fill your desk</h2><p style="margin:8px 0 14px">Stick your first note above, then connect the Health and Calendar apps on this iPhone.</p><div class="row wrap"><a class="btn main" href="guide.html">Connect Health</a><a class="btn" href="?demo">See an example</a></div></section>` : ''}
@@ -487,7 +489,7 @@
   document.addEventListener('input', e => {
     const t = e.target;
     if (t.closest('#bat')) {
-      const v = +t.value, b = $('#bat'); S.energy = { [today()]: v }; b.style.setProperty('--e', v + '%'); b.classList.toggle('low', v < 45); b.querySelector('b').textContent = v + '%'; t.setAttribute('aria-valuetext', v + ' percent');
+      const v = +t.value, b = $('#bat'); S.energy = { [today()]: v }; b.style.setProperty('--e', v + '%'); b.className = charge(v); b.querySelector('b').textContent = v + '%'; t.setAttribute('aria-valuetext', v + ' percent');
       $('#daylist').innerHTML = dayList(); $('#etext').textContent = energyText(plan()[0], v); save();
     } else if (t.dataset.set) { const [i, j, k] = t.dataset.set.split(','); S.active.ex[i].sets[j][k] = pos(t.value); save(); }
     else if (t.id === 'find') { ui.find = t.value; $('#found').innerHTML = found(); }

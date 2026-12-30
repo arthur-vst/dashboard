@@ -21,7 +21,7 @@ Approved in conversation on 30 December 2026.
 
 **Not included:** bank sync, Gmail, AI coach, writing to Health or Calendar, notifications.
 
-**Look (changed 30 December 2026):** white, or black when the iPhone is in dark mode, in the spirit of Trade Republic: large plain numbers, pill buttons, simple lists, the iPhone's own font. Color only for up, down and delete. Categories are told apart by a letter and their name.
+**Look (changed 30 December 2026):** white, or black when the iPhone is in dark mode, in the spirit of Trade Republic: large plain numbers, pill buttons, simple lists, the iPhone's own font. Thin type: regular for large numbers and text, medium for headings. Color only for up, down, delete and the battery (green above 80, yellow under 20, red under 10). Categories are told apart by a letter and their name.
 
 **Meals (added 30 December 2026):** the user's own app Ticket Macro, moved into Body next to Food. Recipes, prices and the planner are its original code in `meals.js`; the screens are redrawn in Desk's look.
 - One set of daily goals, shared with Food. Lunch and dinner together cover the whole goal, as in the original.
