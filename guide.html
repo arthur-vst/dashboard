@@ -16,26 +16,30 @@
 <main class="guide">
 <p><a class="link" href="./">Back to Desk</a></p>
 <h1 style="margin-top:14px">Connect Health and your calendars</h1>
-<p>You build one shortcut on your iPhone. Each time you tap it, it reads your data and opens Desk with it. Start with calories only, check that it works, then add the rest.</p>
+<p>You build one shortcut on your iPhone. Each time you tap it, it reads your data and opens Desk with it. Start with Health, check that it works, then add your calendars.</p>
 <p class="soft">Names can differ a little with your iOS version and language. Pick the closest match.</p>
 
 <h2>Before you start</h2>
 <p>Open the Health app and check that sleep from Zepp and food from Yazio appear there. If something is missing, turn it on inside that app's Apple Health settings. Desk can only show what Health has.</p>
 
-<h2>1. Read your calories</h2>
+<h2>1. Read your Health data</h2>
 <ol>
 <li>Open the Shortcuts app, tap +, and name the shortcut Desk.</li>
-<li>Add the action <b>Find Health Samples</b>. Set Type to <b>Dietary Calories</b>. Add the filter <b>Start Date is in the last 3 days</b>. Set Group by to <b>None</b>. Leave Fill Missing and Limit off.</li>
-<li>Add <b>Repeat with Each</b>. It should repeat over Health Samples.</li>
-<li>Inside the repeat, add a <b>Text</b> action and build this line. The grey parts are variables: insert Repeat Item, tap it, then choose which detail to use.
-<p><b>kcal |</b> <span class="var">Start Date</span> <b>|</b> <span class="var">End Date</span> <b>|</b> <span class="var">Value</span></p></li>
+<li>Add a <b>List</b> with these items, spelled exactly like this:
+<ul class="list" id="types"></ul></li>
+<li>Add <b>Repeat with Each</b>, using the <b>List</b>.</li>
+<li>Inside it, add <b>Find Health Samples</b>. For Type, choose the variable <b>Repeat Item</b>. Add the filter <b>Start Date is in the last 3 days</b>. Set Group by to <b>None</b>. Leave Fill Missing and Limit off.</li>
+<li>Below that, still inside, add a second <b>Repeat with Each</b>, using <b>Health Samples</b>.</li>
+<li>Inside the second repeat, add a <b>Text</b> action with this line. The grey parts are variables. Repeat Item is the name from your list. Repeat Item 2 is the Health entry: tap it to choose the detail.
+<p><span class="var">Repeat Item</span> <b>|</b> <span class="var">Repeat Item 2: Start Date</span> <b>|</b> <span class="var">Repeat Item 2: End Date</span> <b>|</b> <span class="var">Repeat Item 2: Value</span></p></li>
 <li>Tap each date in that line, set Date Format to <b>ISO 8601</b> and turn on <b>Include ISO 8601 Time</b>.</li>
-<li>Below End Repeat, add <b>Add to Variable</b>. Put <b>Repeat Results</b> into a variable named <b>Lines</b>.</li>
+<li>Between the two End Repeats, add <b>Add to Variable</b>. Put <b>Repeat Results</b> into a variable named <b>Lines</b>.</li>
 </ol>
+<p>For sleep, Value is the sleep stage. Desk leaves out time awake and time in bed.</p>
 
 <h2>2. Send it to Desk</h2>
 <ol>
-<li>Add <b>Combine Text</b>. Combine <b>Lines</b> with <b>New Lines</b>.</li>
+<li>Below the last End Repeat, add <b>Combine Text</b>. Combine <b>Lines</b> with <b>New Lines</b>.</li>
 <li>Add <b>URL Encode</b>, using the combined text.</li>
 <li>Add a <b>Text</b> action. Paste this address, then insert the URL Encoded Text right after it, with no space.
 <div class="copy"><code id="addr"></code><button class="btn" data-copy="#addr">Copy</button></div></li>
@@ -43,11 +47,8 @@
 <li>Tap play and allow access to Health. Desk opens and says what it received. Compare today's calories with Yazio before going on.</li>
 </ol>
 
-<h2>3. Add the rest</h2>
-<p>For each line below, copy the block from step 1 and place it above Combine Text. Change the Type, and change the first word of the Text line.</p>
-<div id="types"></div>
-<p>For sleep, Value is the sleep stage. Desk leaves out time awake and time in bed.</p>
-<p>For workouts, look for an action named <b>Find Workouts</b>. If you have it, use it with the word <b>workout</b> and the workout's type in place of Value. If you don't, log workouts in Desk.</p>
+<h2>3. Workouts</h2>
+<p>For workouts, look for an action named <b>Find Workouts</b>. If you have it, add it above Combine Text with its own Repeat with Each. Use the line from step 1, but type the word <b>workout</b> first and put the workout's type in place of Value. Add Repeat Results to <b>Lines</b>. If you don't, log workouts in Desk.</p>
 
 <h2>4. Add your calendars</h2>
 <ol>

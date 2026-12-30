@@ -47,7 +47,9 @@
     return d && !isNaN(d) ? d : null;
   }
 
-  const NAMES = { kcal: 'kcal', calories: 'kcal', protein: 'protein', carbs: 'carbs', fat: 'fat', water: 'water', sleep: 'sleep', resting: 'resting', hrv: 'hrv', workout: 'workout', event: 'event' };
+  const NAMES = { kcal: 'kcal', calories: 'kcal', protein: 'protein', carbs: 'carbs', fat: 'fat', water: 'water', sleep: 'sleep', resting: 'resting', hrv: 'hrv', workout: 'workout', event: 'event',
+    /* The names Health uses on iPhone, for a shortcut that loops over a list of them. */
+    'dietary calories': 'kcal', 'dietary energy': 'kcal', carbohydrates: 'carbs', 'total fat': 'fat', 'dietary water': 'water', 'resting heart rate': 'resting', 'heart rate variability': 'hrv' };
   const SUMS = ['kcal', 'protein', 'carbs', 'fat', 'water'], AVGS = ['resting', 'hrv'];
 
   function amount(metric, raw) {

@@ -1,8 +1,8 @@
 (function () {
   const $ = s => document.querySelector(s);
   $('#addr').textContent = location.origin + location.pathname.replace(/[^/]*$/, '') + '#h=';
-  const types = [['Protein', 'protein'], ['Carbohydrates', 'carbs'], ['Total Fat', 'fat'], ['Water', 'water'], ['Sleep', 'sleep'], ['Resting Heart Rate', 'resting'], ['Heart Rate Variability', 'hrv']];
-  $('#types').innerHTML = '<ul class="list">' + types.map(t => `<li><span class="grow">${t[0]}<span class="line2">First word: ${t[1]}</span></span></li>`).join('') + '</ul>';
+  const types = ['Dietary Calories', 'Protein', 'Carbohydrates', 'Total Fat', 'Water', 'Sleep', 'Resting Heart Rate', 'Heart Rate Variability'];
+  $('#types').innerHTML = types.map(t => `<li><span class="grow">${t}</span></li>`).join('');
   document.addEventListener('click', async e => {
     const b = e.target.closest('[data-copy]'); if (!b) return;
     let ok = true; try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); } catch (x) { ok = false; }

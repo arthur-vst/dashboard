@@ -79,3 +79,10 @@ test('money total uses the last known balance, and unknown is not zero', () => {
   const a = [{ kind: 'cash', hist: [{ d: '2026-12-01', v: 100 }, { d: '2026-12-20', v: 150 }] }, { kind: 'invest', hist: [{ d: '2026-12-10', v: 1000 }] }];
   assert.equal(L.total(a, '2026-12-15'), 1100); assert.equal(L.total(a, T), 1150); assert.equal(L.total(a, '2026-11-01'), null);
 });
+
+test('accepts the full Health names from a list in the shortcut', () => {
+  const t = '2026-12-30T12:30:00+01:00', names = { 'Dietary Calories': 'kcal', Protein: 'protein', Carbohydrates: 'carbs', 'Total Fat': 'fat', Water: 'water', Sleep: 'sleep', 'Resting Heart Rate': 'resting', 'Heart Rate Variability': 'hrv' };
+  const p = L.parsePayload(Object.keys(names).map(n => `${n} | ${t} | ${t} | ${n === 'Sleep' ? 'Deep' : '42'}`).join('\n'));
+  assert.deepEqual(p.bad, []);
+  assert.deepEqual(Object.keys(p.samples).sort(), Object.values(names).sort());
+});
