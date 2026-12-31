@@ -45,7 +45,7 @@ for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { slid
 /* The large number, its change and the line, for everything together or one account. */
 function headline(id, accounts, name) {
   const now = L.sum(accounts, today()), range = ui.mnyRange || '1Y', r = L.period(accounts, today(), range), any = L.period(accounts, today(), 'All').points.length > 1;
-  const change = r.change === null || S.settings.hide ? '' : `<p class="mny-change">${r.change ? `<span class="${tone(r.change)}">${r.change < 0 ? 'Down' : 'Up'} ${big(Math.abs(r.change))}${r.pct !== null ? ` (${num(Math.abs(r.pct), 1)}%)` : ''}</span>` : 'No change'} <span class="soft">since ${short(r.from)}</span></p>`;
+  const change = r.change === null || S.settings.hide ? '' : `<p class="mny-change">${r.change ? `<span class="${tone(r.change)}">${r.change < 0 ? 'Down' : 'Up'} ${big(Math.abs(r.change))}${r.pct !== null ? ` (${num(Math.abs(r.pct), 1)}%)` : ''}</span>` : 'No change'} <span class="soft">since ${short(r.from)}</span></p><p class="soft small mny-note">Includes money you put in or took out.</p>`;
   const late = !change || !r.late.length ? '' : `<p class="soft small mny-note">${r.late.length === 1 ? `${esc(r.late[0].name)} counts from its first balance, on ${date(r.late[0].d)}.` : `${r.late.length} accounts count from their first balance, entered later.`}</p>`;
   return `<p class="hero mny-hero">${now === null ? 'No balance yet' : show(now)}</p>${change}${late}${any && !S.settings.hide ? `<div class="gap2">${r.points.length > 1 ? chart(id, r, name) : `<p class="soft">No new balance in this period. The last one is from ${date(r.from)}.</p>`}${seg('money-range', { '1M': '1M', '3M': '3M', '1Y': '1Y', All: 'All' }, range)}${r.points.length > 1 ? table(id, r.points) : ''}</div>` : ''}`;
 }
@@ -69,7 +69,7 @@ function accountLists() {
   return bar + groups.map(g => section(g.n, ul(g.l.map(a => {
     const h = a.hist[a.hist.length - 1], c = L.lastChange(a, t);
     return row(`data-a="go" data-page="account" data-id="${esc(a.id)}"`, esc(a.name), h ? 'Updated ' + ago(h.d) : 'No balance yet', h ? show(h.v) + (c && c.v && !S.settings.hide ? `<span class="line2"><span class="${tone(c.v)}">${signed(c.v)}</span></span>` : '') : '');
-  })), g.v === null || g.l.length < 2 ? '' : `<span class="soft">${show(g.v)}</span>`)).join('') + `${moved ? '<p class="soft small gap1">The small figures are the change since the previous update. It includes money you put in or took out.</p>' : ''}<button class="btn gap1" data-a="money-account">Add an account</button>`;
+  })), g.v === null || g.l.length < 2 ? '' : `<span class="soft">${show(g.v)}</span>`)).join('') + `${moved ? '<p class="soft small gap1">The small figures are the change since the previous update.</p>' : ''}<button class="btn gap1" data-a="money-account">Add an account</button>`;
 }
 
 /* ---------- balances ---------- */

@@ -47,3 +47,9 @@ test('gift notes', () => {
   assert.equal(P.hasGiftNote(S, S.people[0], T), false); S.tasks.push({ text: 'Gift for Léa', date: '2026-12-31', done: null }); assert.equal(P.hasGiftNote(S, S.people[0], T), true);
   S.tasks[0] = { text: 'Gift for Léa', date: '2025-12-31', done: at(2026, 1, 1) }; assert.equal(P.hasGiftNote(S, S.people[0], T), false);
 });
+
+test('a birthday on 29 February', () => {
+  const p = { id: 'a', name: 'Léa', born: '2000-02-29' }, S = { people: [p] };
+  assert.deepEqual(P.birthdaysOn(S, '2027-02-28').map(b => b.age), [27]); assert.equal(P.birthdaysOn(S, '2028-02-28').length, 0); assert.equal(P.birthdaysOn(S, '2028-02-29').length, 1);
+  assert.equal(P.yearly(p), 'YEARLY;BYMONTH=2;BYMONTHDAY=-1'); assert.equal(P.yearly({ born: '02-28' }), 'YEARLY');
+});

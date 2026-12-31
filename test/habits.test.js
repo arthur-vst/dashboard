@@ -2,6 +2,7 @@ process.env.TZ = 'Europe/Paris';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as H from '../js/logic/habits.js';
+import { addDays } from '../js/core/util.js';
 const T = '2026-12-30', log = (...d) => Object.fromEntries(d.map(x => ['2026-12-' + x, 1])), h = (l, o) => ({ id: 'a', name: 'A', days: [], log: l, ...o });
 
 test('a streak forgives today and days off, and stops at a missed day', () => {
@@ -32,3 +33,10 @@ test('all habits of a day, and the ones missed', () => {
   assert.deepEqual(H.dayShare(S, '2026-12-29'), { due: 2, kept: 1 }); assert.deepEqual(H.missed(S, '2026-12-29').map(x => x.id), ['b']);
 });
 test('weeks end with this Sunday', () => { const w = H.weeks(T, 13); assert.equal(w.length, 91); assert.equal(w[90], '2027-01-03'); assert.equal(w[84], '2026-12-28'); });
+
+test('new weekdays do not turn earlier days off into missed ones', () => {
+  const h = { id: 'h', name: 'Run', days: [1, 2, 3, 4, 5], made: '2026-12-01', log: {} }; for (let d = '2026-12-01'; d < '2026-12-31'; d = addDays(d, 1)) if (H.due(h, d)) h.log[d] = 1;
+  const n = H.streak(h, '2026-12-31'), s = H.share(h, '2026-12-01', '2026-12-30', '2026-12-31'); H.setDays(h, [], '2026-12-31');
+  assert.equal(H.streak(h, '2026-12-31'), n); assert.deepEqual(H.share(h, '2026-12-01', '2026-12-30', '2026-12-31'), s); assert.ok(H.due(h, '2027-01-02')); assert.ok(!H.due(h, '2026-12-26'));
+  H.setDays(h, [0], '2026-12-31'); assert.equal(H.streak(h, '2026-12-31'), n); assert.ok(!H.due(h, '2026-12-31'));
+});

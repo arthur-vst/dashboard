@@ -1,5 +1,6 @@
 /* The page: navigation, sheets, messages, and small pieces of HTML that every feature shares. */
 import { S, save, replace, demo, CAT, MARK } from './store.js';
+import { takeBack } from './tidy.js';
 import { esc, today, uid, near, longDay, dt, addDays, pad } from './util.js';
 
 export const $ = (s, root = document) => root.querySelector(s);
@@ -62,7 +63,11 @@ export function render(top) {
 /* commit(() => { S.x = … }): change, save, draw. */
 export const commit = fn => { fn(); save(); render(); };
 /* change('Note deleted', () => …): the same, with a message and an Undo button. Use it for anything that removes or finishes something. */
-export function change(msg, fn) { const before = JSON.stringify(S); fn(); save(); render(); toast(msg, () => { replace(JSON.parse(before)); save(); render(); }); }
+export function change(msg, fn) {
+  const before = JSON.stringify(S); fn(); const after = JSON.stringify(S); save(); render();
+  /* Only this change is taken back: what was ticked or typed since stays. */
+  toast(msg, () => { replace(takeBack(JSON.parse(before), JSON.parse(after), S)); save(); render(); });
+}
 let timer, undo; const bubble = $('#toast');
 export function toast(msg, takeBack) {
   undo = takeBack; const t = bubble; (sheet.open ? sheet : document.body).append(t); /* a sheet hides everything outside it */ t.innerHTML = `<span>${esc(msg)}</span>${takeBack ? '<button data-a="undo">Undo</button>' : ''}`; t.classList.add('on');

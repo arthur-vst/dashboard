@@ -61,10 +61,14 @@ const ROWS = [
 ];
 /* [{ key, label, value: text or null, sub, change: { up: true | false | null, text } or null }] */
 export function rows(S, p, today) {
-  const now = numbers(S, p.a, p.z, today), old = numbers(S, p.pa, p.pz, today);
+  const now = numbers(S, p.a, p.z, today), old = numbers(S, p.pa, p.pz, today), f = firsts(S), days = daysBetween(p.pa, p.pz) + 1;
+  /* Counting from the middle of a period makes it look poor: compare only when two thirds of it could be counted. */
+  for (const k of ['done', 'focus', 'workouts']) if (f[k] && (daysBetween(f[k], p.pz) + 1) * 3 < days * 2) old[k] = null;
   return ROWS.map(([key, label, text, size, diff, on]) => {
     const v = now[key], w = old[key]; let change = null;
-    if (v !== null && w !== null) {
+    /* Over a month or a year, an average of one or two days says nothing about the whole. */
+    const thin = p.view !== 'week' && v && w && v.avg && Math.min(v.n, w.n) < 5;
+    if (v !== null && w !== null && !thin) {
       const n = size(v) - size(w), said = diff(Math.abs(n)), none = said === diff(0);
       change = none ? { up: null, text: 'no change' } : { up: n > 0, text: (n > 0 ? '+' : '−') + said };
     }
@@ -148,7 +152,7 @@ export const chosen = (S, from) => S.tasks.filter(t => !t.done && t.imp && t.dat
 
 /* ---------- a copy of the data ---------- */
 /* How many things the person entered. Calendar events come back by themselves, so they do not count. */
-export const entries = S => S.tasks.length + S.habits.length + S.sessions.length + S.accounts.length + S.goals.length + S.people.length + S.plans.length + S.weights.length + Object.values(S.days).filter(recorded).length;
+export const entries = S => S.tasks.length + S.habits.length + S.sessions.length + S.accounts.length + S.goals.length + S.people.length + S.plans.length + S.weights.length + S.subs.length + S.pots.length + S.foods.length + S.meals.extra.length + Object.values(S.days).filter(recorded).length;
 /* Days since the last copy, or since the first entry when there is none. Null when there is nothing to lose. */
 export function copyAge(S, today) { const from = S.lastCopy ? iso(S.lastCopy) : firstDay(S); return entries(S) && from ? Math.max(0, daysBetween(from, today)) : null; }
 export const copyDue = (S, today) => entries(S) >= 5 && copyAge(S, today) >= 30 && !(S.settings.copyLater > today);

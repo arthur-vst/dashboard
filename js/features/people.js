@@ -65,7 +65,7 @@ on('person-gift-note', b => {
 });
 on('person-ics', async b => {
   const x = P.birthdays(S, today()).find(x => x.person.id === b.dataset.id); if (!x) return;
-  try { await shareFile('birthday.ics', 'text/calendar', ics([{ title: x.person.name + "'s birthday", d: x.d, every: 'YEARLY' }])); } catch (e) { if (e.name !== 'AbortError') toast('Your phone refused to share this.'); }
+  try { await shareFile('birthday.ics', 'text/calendar', ics([{ title: x.person.name + "'s birthday", d: x.d, every: P.yearly(x.person) }])); } catch (e) { if (e.name !== 'AbortError') toast('Your phone refused to share this.'); }
 });
 
 /* ---------- the form ---------- */

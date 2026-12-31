@@ -38,7 +38,7 @@ function goalRow(g, sub) {
 card(85, () => {
   const l = G.attention(S, today()); if (!l.length) return '';
   return section('Goals', ul(l.map(g => {
-    const n = nextStep(g), left = daysBetween(today(), g.by), more = left < 0 ? 'Was due ' + date(g.by) : left <= 14 ? 'Due ' + (left ? date(g.by) : 'today') : esc(G.toCome(g, today())) || 'Due ' + date(g.by);
+    const n = nextStep(g), left = daysBetween(today(), g.by), more = left < 0 ? 'Was due ' + date(g.by) : left <= 14 ? 'Due ' + (left ? date(g.by) : 'today') : (G.secret(S, g) ? '' : esc(G.toCome(g, today()))) || 'Due ' + date(g.by);
     return goalRow(g, p => `${esc(p.text)}. ${more}`) + (n ? `<li class="goal-next">${tick('goal-step', g.id + '|' + n.id, false, 'Done: ' + n.text)}<span class="grow">${esc(n.text)}</span></li>` : '');
   })), link('data-a="go" data-page="goals"', 'All goals'));
 });
@@ -62,13 +62,13 @@ on('goal-year', b => { ui.goalYear = b.dataset.id; render(); });
 
 /* ---------- one goal ---------- */
 function numberView(g, p) {
-  const t = today(), l = G.series(g), start = G.startOf(g), pts = l.map(x => ({ d: x.d, v: x.v })), more = begun(g) ? G.toCome(g, t) : '', signed = x => (x.by > 0 ? '+' : x.by < 0 ? '\u2212' : '') + G.withUnit(Math.abs(x.by), g.unit);
+  const t = today(), l = G.series(g), hide = G.secret(S, g), start = G.startOf(g), pts = l.map(x => ({ d: x.d, v: x.v })), more = begun(g) && !hide ? G.toCome(g, t) : '', signed = x => (x.by > 0 ? '+' : x.by < 0 ? '\u2212' : '') + G.withUnit(Math.abs(x.by), g.unit);
   if (start && (!l.length || start < l[0].d)) pts.unshift({ d: start, v: g.from || 0 });
-  const chart = l.length ? line({ id: 'goal-' + g.id, points: pts, fmt: v => esc(G.withUnit(v, g.unit)), name: g.title + ' over time', goal: g.target }) : '';
+  const chart = l.length && !hide ? line({ id: 'goal-' + g.id, points: pts, fmt: v => esc(G.withUnit(v, g.unit)), name: g.title + ' over time', goal: g.target }) : '';
   return `${more && G.active(g) ? `<p class="gap1">${esc(more)}.</p>` : ''}
     ${G.active(g) ? `<div class="row wrap gap2">${G.single(g) ? `<button class="btn main goal-big" data-a="goal-one" data-id="${esc(g.id)}">+1</button><button class="btn goal-big" data-a="goal-log" data-id="${esc(g.id)}">Another amount</button>` : `<button class="btn main goal-big" data-a="goal-log" data-id="${esc(g.id)}">${G.howOf(g) === 'value' ? 'Log where you are' : 'Add an amount'}</button>`}</div>` : ''}
     ${chart ? section('Over time', chart) : ''}
-    ${section('History', l.length ? (() => { const rows = l.slice().reverse().map(x => row(`data-a="goal-entry" data-id="${esc(g.id)}" data-d="${x.d}"`, G.howOf(g) === 'value' ? esc(G.withUnit(x.v, g.unit)) : esc(signed(x)), dt(x.d, { weekday: 'long', day: 'numeric', month: 'long', ...(x.d.slice(0, 4) === t.slice(0, 4) ? {} : { year: 'numeric' }) }), G.howOf(g) === 'value' ? (x.by ? esc((x.by > 0 ? '+' : '\u2212') + num(Math.abs(x.by), 2)) : '') : num(x.v, 2))); return ul(rows.slice(0, 8)) + (rows.length > 8 ? fold('goal-log-' + esc(g.id), `${rows.length - 8} earlier`, ul(rows.slice(8))) : ''); })() : '<p class="soft">Nothing logged yet.</p>')}`;
+    ${section('History', l.length ? (() => { const rows = l.slice().reverse().map(x => row(`data-a="goal-entry" data-id="${esc(g.id)}" data-d="${x.d}"`, hide ? 'Amount hidden' : G.howOf(g) === 'value' ? esc(G.withUnit(x.v, g.unit)) : esc(signed(x)), dt(x.d, { weekday: 'long', day: 'numeric', month: 'long', ...(x.d.slice(0, 4) === t.slice(0, 4) ? {} : { year: 'numeric' }) }), hide ? '' : G.howOf(g) === 'value' ? (x.by ? esc((x.by > 0 ? '+' : '\u2212') + num(Math.abs(x.by), 2)) : '') : num(x.v, 2))); return ul(rows.slice(0, 8)) + (rows.length > 8 ? fold('goal-log-' + esc(g.id), `${rows.length - 8} earlier`, ul(rows.slice(8))) : ''); })() : '<p class="soft">Nothing logged yet.</p>')}`;
 }
 function stepsView(g) {
   return section('Steps', `${g.steps.length ? ul(g.steps.map(s => `<li class="${s.done ? 'goal-did' : ''}">${tick('goal-step', g.id + '|' + s.id, s.done, s.text)}<button class="tap row grow" data-a="goal-step-edit" data-id="${esc(g.id)}" data-v="${esc(s.id)}"><span class="grow"><span class="t1">${esc(s.text)}</span>${s.done > 1 ? `<span class="line2">${date(iso(s.done))}</span>` : ''}</span></button></li>`)) : '<p class="soft">Cut the goal into steps you can finish in a week or two.</p>'}
@@ -81,7 +81,7 @@ function habitView(g) {
 page('goal', {
   tab: 'life', up: 'goals', name: 'Goals', view({ id }) {
     const g = goalOf(id); if (!g) return '<h1>Goal</h1><p class="soft gap1">This goal no longer exists.</p>';
-    const p = G.progress(S, g, today()), s = status(g, p), left = g.by ? daysBetween(today(), g.by) : null, full = p.share >= 1 && g.kind !== 'habit' || g.by && left < 0, now = G.valueOf(g), long = g.kind === 'number' && G.howOf(g) === 'value';
+    const p = G.progress(S, g, today()), s = status(g, p), left = g.by ? daysBetween(today(), g.by) : null, full = p.share >= 1 && g.kind !== 'habit' || g.by && left < 0, now = G.valueOf(g), long = g.kind === 'number' && G.howOf(g) === 'value' && !G.secret(S, g);
     const due = g.by && !g.done ? `${left < 0 ? 'Was due' : 'Due'} ${date(g.by)}${left > 0 ? `, ${many(left, 'day')} left` : left === 0 ? ', today' : ''}` : '';
     return `<div class="head"><h1>${esc(g.title)}</h1><button class="link edit-link" data-a="goal-edit" data-id="${esc(id)}">Edit</button></div>
       <p class="hero gap2">${long ? esc(G.withUnit(now, g.unit)) : p.share === null ? 'No data' : pct(p.share)}</p>
@@ -98,26 +98,27 @@ page('goal', {
 function log(id, d, v) {
   const g = goalOf(id), after = structuredClone(g); G.logTo(after, d, v);
   const reached = G.progress(S, g, today()).share < 1 && G.progress(S, after, today()).share >= 1;
-  change(reached ? 'You reached your goal' : G.withUnit(v, g.unit) + (G.howOf(g) === 'value' ? ' logged' : ' added'), () => G.logTo(goalOf(id), d, v));
+  change(reached ? 'You reached your goal' : G.secret(S, g) ? 'Logged' : G.withUnit(v, g.unit) + (G.howOf(g) === 'value' ? ' logged' : ' added'), () => G.logTo(goalOf(id), d, v));
 }
 on('goal-one', b => log(b.dataset.id, today(), 1));
+const KEEPS = 'placeholder="Hidden, empty keeps it"';
 const readAmount = (g, v) => { const n = parseNum(v); return n === null || G.howOf(g) === 'add' && n <= 0 ? null : n; };
 const badLog = (g, v) => readAmount(g, v.v) === null ? 'Enter a number.' : !isDay(v.d) ? 'Pick a day.' : v.d > today() ? 'That day has not come yet.' : '';
 on('goal-log', b => {
-  const id = b.dataset.id, g = goalOf(id), value = G.howOf(g) === 'value', again = value ? [] : G.recent(g);
+  const id = b.dataset.id, g = goalOf(id), value = G.howOf(g) === 'value', again = value || G.secret(S, g) ? [] : G.recent(g);
   open({
-    title: g.title, ok: 'Log it', html: field((value ? 'Where you are now' : 'How much') + (g.unit ? ', ' + esc(g.unit) : ''), 'v', '', `inputmode="decimal" autocomplete="off" autofocus placeholder="${value ? num(G.valueOf(g), 2) : ''}"`)
+    title: g.title, ok: 'Log it', html: field((value ? 'Where you are now' : 'How much') + (g.unit ? ', ' + esc(g.unit) : ''), 'v', '', `inputmode="decimal" autocomplete="off" autofocus placeholder="${value && !G.secret(S, g) ? num(G.valueOf(g), 2) : ''}"`)
       + (again.length ? `<div class="f"><span>Log again</span><div class="chips">${again.map(v => `<button type="button" class="chip" data-a="goal-amount" data-id="${esc(id)}" data-v="${v}">${esc(G.withUnit(v, g.unit))}</button>`).join('')}</div></div>` : '') + field('Day', 'd', today(), `type="date" max="${today()}"`),
     check: v => badLog(goalOf(id), v), save: v => log(id, v.d, readAmount(goalOf(id), v.v))
   });
 });
 on('goal-amount', b => { const d = $('[name=d]', sheet).value, id = b.dataset.id, v = +b.dataset.v; close(); log(id, isDay(d) && d <= today() ? d : today(), v); });
 on('goal-entry', b => {
-  const id = b.dataset.id, was = b.dataset.d, g = goalOf(id), x = g.log.find(l => l.d === was);
+  const id = b.dataset.id, was = b.dataset.d, g = goalOf(id), x = g.log.find(l => l.d === was), hide = G.secret(S, g), full = v => hide && !v.v.trim() ? { ...v, v: String(x.v) } : v;
   open({
     title: 'Edit log', ok: 'Save', extra: `<button type="button" class="btn danger" data-a="goal-entry-del" data-id="${esc(id)}" data-d="${was}">Delete</button>`,
-    html: field(esc(g.unit || 'Amount'), 'v', String(x.v), 'inputmode="decimal" autocomplete="off"') + field('Day', 'd', was, `type="date" max="${today()}"`),
-    check: v => badLog(goalOf(id), v), save: v => change('Log changed', () => { const o = goalOf(id); o.log = o.log.filter(l => l.d !== was); G.logTo(o, v.d, readAmount(o, v.v)); })
+    html: field(esc(g.unit || 'Amount'), 'v', hide ? '' : String(x.v), `inputmode="decimal" autocomplete="off" ${hide ? KEEPS : ''}`) + field('Day', 'd', was, `type="date" max="${today()}"`),
+    check: v => badLog(goalOf(id), full(v)), save: v => change('Log changed', () => { const o = goalOf(id); v = full(v); o.log = o.log.filter(l => l.d !== was); G.logTo(o, v.d, readAmount(o, v.v)); })
   });
 });
 on('goal-entry-del', b => { const { id, d } = b.dataset; close(); change('Log deleted', () => { const g = goalOf(id); g.log = g.log.filter(l => l.d !== d); }); });
@@ -170,30 +171,32 @@ onInput('goal-form', t => {
   arrange();
 });
 function form(g, title = '', kind = 'number') {
-  const t = today(), y = ui.goalYear && ui.goalYear >= t.slice(0, 4) ? ui.goalYear : G.planYear(S, t), auto = G.readTitle(title), x = g || { title, kind, unit: auto ? auto.unit : '', from: 0, target: auto ? auto.target : '', how: 'add', by: y + '-12-31', made: G.nextStart(t, y), why: '', cat: 'perso' };
+  const t = today(), y = G.newYear(ui.goalYear || G.planYear(S, t), t), auto = G.readTitle(title), x = g || { title, kind, unit: auto ? auto.unit : '', from: 0, target: auto ? auto.target : '', how: 'add', by: y + '-12-31', made: G.nextStart(t, y), why: '', cat: 'perso' };
   const habits = Object.fromEntries([...S.habits.map(h => [h.id, h.name]), ...(g ? [] : [['new', 'A new habit, every day']])]), how = g ? G.howOf(g) : 'add', plainNum = n => n === '' || n === undefined || n === null ? '' : String(n);
-  touched.clear();
+  const hide = !!g && G.secret(S, g), kept = (typed, was) => hide && !typed.trim() ? was : parseNum(typed);
+  /* A title that is only reworded must not change the numbers of a goal under way. */
+  touched.clear(); if (g) for (const k of ['target', 'unit', 'how', 'from']) touched.add(k);
   open({
     title: g ? 'Edit goal' : 'New goal', ok: g ? 'Save goal' : 'Add goal', extra: g ? danger('goal-del', g.id) : '',
     html: `<div data-i="goal-form">${field('Goal', 'title', x.title, `required maxlength="120" autocomplete="off" placeholder="Read 24 books"${title || g ? '' : ' autofocus'}`)}
       ${g ? `<input type="hidden" name="kind" value="${g.kind}">` : `<div class="f"><span>Measured by</span>${radios(x.kind, { number: 'A number', steps: 'Steps', habit: 'A habit' }, 'kind')}</div>`}
-      <div data-kind="number"><div class="two">${field('Reach', 'target', plainNum(x.target), 'inputmode="decimal" autocomplete="off" placeholder="24"')}${field('Of what', 'unit', x.unit, 'autocomplete="off" autocapitalize="none" maxlength="20" placeholder="books"')}</div></div>
+      <div data-kind="number"><div class="two">${field('Reach', 'target', hide ? '' : plainNum(x.target), `inputmode="decimal" autocomplete="off" ${hide ? KEEPS : 'placeholder="24"'}`)}${field('Of what', 'unit', x.unit, 'autocomplete="off" autocapitalize="none" maxlength="20" placeholder="books"')}</div></div>
       <div data-kind="steps">${g ? '' : area('Steps, one per line', 'steps', '', 'rows="4" placeholder="You can add them later"')}</div>
       <div data-kind="habit">${select('Habit', 'habit', x.habit, habits)}${field('Share of days to keep, %', 'keep', g && g.kind === 'habit' ? g.target || 80 : 80, 'inputmode="numeric"')}</div>
       <div class="two goal-dates">${field('From', 'made', x.made || '', 'type="date"')}${field('By', 'by', x.by || '', 'type="date"')}</div>
-      <div data-kind="number"><div class="f" data-how><span>You will log</span>${radios(how, { add: 'What you add', value: 'Where you are' }, 'how')}</div><div data-from>${field('Starting from', 'from', plainNum(x.from), 'inputmode="decimal" autocomplete="off"')}</div></div>
+      <div data-kind="number"><div class="f" data-how><span>You will log</span>${radios(how, { add: 'What you add', value: 'Where you are' }, 'how')}</div><div data-from>${field('Starting from', 'from', hide ? '' : plainNum(x.from), `inputmode="decimal" autocomplete="off" ${hide ? KEEPS : ''}`)}</div></div>
       ${area('Why it matters', 'why', x.why, 'rows="2" maxlength="1000"')}
       <div class="f"><span>Category</span>${radios(CAT[x.cat] ? x.cat : 'perso', CAT, 'cat')}</div></div>`,
     check(v) {
       if (!v.title.trim()) return 'Give the goal a name.';
       if (v.kind === 'number') {
-        const a = parseNum(v.target), b = v.from.trim() ? parseNum(v.from) : v.how === 'value' ? null : 0;
+        const a = kept(v.target, g && g.target), b = hide ? kept(v.from, g.from) : v.from.trim() ? parseNum(v.from) : v.how === 'value' ? null : 0;
         if (a === null) return 'Enter the number you want to reach.';
         if (b === null) return 'Enter where you are now, so there is something to compare with.';
         if (a === b) return 'The start and the goal are the same number.';
       }
       if (v.kind === 'habit') { const k = parseNum(v.keep); if (k === null || k < 1 || k > 100) return 'The share is a number from 1 to 100.'; if (!v.habit) return 'Add a habit first.'; }
-      if (v.by && v.made && v.by <= v.made) return 'The end is before the start.';
+      if (v.by && v.made && v.by < v.made) return 'The end is before the start.';
       return '';
     },
     save(v) {
@@ -201,7 +204,7 @@ function form(g, title = '', kind = 'number') {
       commit(() => {
         if (!g) S.goals.push({ id, kind: v.kind, unit: '', from: 0, target: null, log: [], steps: [], habit: null, done: null });
         const o = goalOf(id); Object.assign(o, { title: v.title.trim(), why: v.why.trim(), cat: v.cat, by: isDay(v.by) ? v.by : null, made: isDay(v.made) ? v.made : today() });
-        if (o.kind === 'number') Object.assign(o, { unit: v.unit.trim(), target: parseNum(v.target), from: parseNum(v.from) || 0, how: v.how });
+        if (o.kind === 'number') Object.assign(o, { unit: v.unit.trim(), target: kept(v.target, o.target), from: kept(v.from, o.from) || 0, how: v.how });
         if (o.kind === 'steps' && !g) o.steps = v.steps.split('\n').map(s => s.trim()).filter(Boolean).map(text => ({ id: uid(), text, done: null }));
         if (o.kind === 'habit') { o.target = parseNum(v.keep); if (v.habit === 'new') { o.habit = uid(); S.habits.push({ id: o.habit, name: o.title, days: [], log: {}, made: today() }); } else o.habit = v.habit; }
       });

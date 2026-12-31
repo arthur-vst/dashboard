@@ -4,6 +4,7 @@ import { on, onForm, page, hubRow, card, commit, change, go, stay, share, toast,
 import { today, addDays, day, dt, dur, num, many, near, longDay, shortDay, toTime } from '../core/util.js';
 import { parseQuick, nextDate } from '../core/parse.js';
 import { dayItems, finishTask } from '../core/plan.js';
+import { moved } from '../logic/notes.js';
 import * as R from '../logic/review.js';
 
 const VIEWS = { week: 'Week', month: 'Month', year: 'Year' };
@@ -46,7 +47,7 @@ function stepLate(from) {
   const l = R.lateNotes(S, today()), t = l[0]; if (!t) return '<p class="soft gap1">Nothing is late.</p>';
   const b = (v, text, cls = '') => `<button class="btn ${cls}" data-a="ritual-late" data-v="${v}" data-id="${esc(t.id)}">${text}</button>`;
   return `<p class="soft gap1">${l.length === 1 ? 'One late note' : l.length + ' late notes'}</p><div class="panel gap1 ritual-note"><h2>${esc(t.text)}</h2><p class="soft small">Planned for ${near(t.date).replace('Yesterday', 'yesterday')}</p>
-    <div class="ritual-ways gap1">${b('today', 'Do it today', 'main')}${b('week', from === today() ? 'Tomorrow' : 'Next week')}${b('any', 'Some day')}${b('done', 'Already done')}${t.every ? b('skip', 'Skip this time') : b('drop', 'Drop it', 'danger')}</div></div>`;
+    <div class="ritual-ways gap1">${b('today', 'Do it today', 'main')}${b('week', from === today() ? 'Tomorrow' : 'Next week')}${t.every ? '' : b('any', 'Some day')}${b('done', 'Already done')}${t.every ? b('skip', 'Skip this time') : b('drop', 'Drop it', 'danger')}</div></div>`;
 }
 on('ritual-late', b => {
   const id = b.dataset.id, t = byId('tasks', id), v = b.dataset.v, T = today(), from = R.weekAhead(T); if (!t) return;
@@ -54,10 +55,9 @@ on('ritual-late', b => {
   const said = { today: 'Moved to today', week: from === T ? 'Moved to tomorrow' : 'Moved to ' + longDay(from), any: 'Kept without a date', drop: 'Note dropped', skip: 'Skipped this time' }[v];
   change(said, () => {
     if (v === 'drop') { S.tasks = S.tasks.filter(x => x.id !== id); return; }
-    t.slot = null;
-    if (v === 'today') t.date = T; else if (v === 'week') t.date = from === T ? addDays(T, 1) : from;
-    else if (v === 'any') { t.date = null; t.time = null; t.every = null; }
-    else { let d = t.date; for (let i = 0; d <= T && i < 4000; i++) d = nextDate(t.every, d); t.date = d; }
+    /* moved() keeps the rhythm of a repeating note. */
+    if (v !== 'skip') Object.assign(t, moved(t, v === 'today' ? T : v === 'any' ? null : from === T ? addDays(T, 1) : from));
+    else { t.slot = null; let d = t.date; for (let i = 0; d <= T && i < 4000; i++) d = nextDate(t.every, d); t.date = d; }
   });
 });
 /* What a note was before it was chosen, so choosing by mistake leaves no trace. */
@@ -73,7 +73,7 @@ on('ritual-pick', b => {
   const from = R.weekAhead(today()), t = byId('tasks', b.dataset.id); if (!t) return;
   if (R.chosen(S, from).includes(t)) return commit(() => { Object.assign(t, before.get(t.id) || { imp: false }); before.delete(t.id); });
   if (full(from)) return;
-  commit(() => { before.set(t.id, { imp: false, date: t.date, slot: t.slot }); t.imp = true; if (!t.date || t.date < from) { t.date = from; t.slot = null; } });
+  commit(() => { before.set(t.id, { imp: t.imp, date: t.date, slot: t.slot, every: t.every }); if (!t.date || t.date < from) Object.assign(t, moved(t, from)); t.imp = true; });
 });
 onForm('ritual-add', (v, form) => {
   const from = R.weekAhead(today()); if (!v.text.trim()) return $('input', form).focus(); if (full(from)) return;

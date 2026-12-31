@@ -1,6 +1,7 @@
 /* Habits: which days count, streaks, shares. Pure.
    Optional on a habit: count (times a day), made (day it was added), off: true while paused,
-   rests: [[from, to | null]], the paused days, `to` not included. */
+   rests: [[from, to | null]], the paused days, `to` not included,
+   was: [[until, days]], the weekdays before they were changed, `until` not included. */
 import { addDays, day } from '../core/util.js';
 import { habitDue } from '../core/plan.js';
 
@@ -12,7 +13,12 @@ export function resting(h, d) {
   if (h.off && !r.some(x => !x[1])) return true;
   return r.some(([a, z]) => d >= a && (!z || d < z));
 }
-export const due = (h, d) => habitDue(h, d) && !resting(h, d);
+export const due = (h, d) => { const old = (h.was || []).find(x => d < x[0]); return habitDue(old ? { days: old[1] } : h, d) && !resting(h, d); };
+/* New weekdays count from today: they must not turn earlier days off into missed ones, and break a streak. */
+export function setDays(h, days, today) {
+  if (h.days.slice().sort().join() === days.slice().sort().join()) return;
+  if (startOf(h) && startOf(h) < today) h.was = (h.was || []).concat([[today, h.days]]); h.days = days;
+}
 /* The first day that can count: when it was added, or an earlier day filled in later. */
 export const startOf = h => Object.keys(h.log).filter(d => amount(h, d) > 0).concat(h.made || []).reduce((a, b) => a && a < b ? a : b, null);
 
