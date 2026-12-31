@@ -1,0 +1,12 @@
+{
+  "name": "desk",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "stamp": "node tools/stamp.mjs",
+    "serve": "node tools/serve.mjs",
+    "browser": "node test/browser.mjs",
+    "demo": "node tools/build-demo.mjs"
+  }
+}

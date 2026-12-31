@@ -1,0 +1,35 @@
+/* writing one down */
+.cap .row{align-items:flex-end}.cap .btn{min-height:48px;border-radius:24px}
+.cap-look{font-size:15px;color:var(--soft);padding:0 4px}.cap-look:not(:empty){margin-top:10px}
+.cap-look span{display:block}.cap-look span+span{margin-top:4px}.cap-look b{color:var(--ink)}
+.note-head{margin-bottom:0}.note-head .seg{margin-top:0;flex-wrap:nowrap}
+
+/* the wall */
+.wall{columns:2;column-gap:10px}
+.note{display:block;break-inside:avoid;margin-bottom:10px;background:var(--fill);border-radius:18px;padding:4px 14px 14px}
+.note-top{display:flex;justify-content:space-between;margin-left:-10px}
+.note .t{display:block;width:100%;min-height:44px;text-align:left;font-weight:500;line-height:1.25;overflow-wrap:anywhere}
+.note small{display:block;font-size:14px;font-weight:400;line-height:1.35;margin-top:6px;color:var(--soft)}
+.note-step{display:flex;align-items:center;margin:8px 0 -8px -10px;font-size:15px;line-height:1.25;overflow-wrap:anywhere}.note-step span{min-width:0}
+.note-step .tick i{width:20px;height:20px}
+.note.done .t,.note-row.done .t1{text-decoration:line-through;color:var(--soft)}.note.done small{display:inline-block}
+.note-move{flex:none;min-width:44px;font-size:15px}
+.note-row .t1{overflow-wrap:anywhere}
+.note-clip{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* the edit sheet */
+#note-days .chip{padding:0 10px}
+.note-when{display:grid;grid-template-columns:1.5fr 1fr .9fr;gap:8px}.note-when .f{min-width:0;margin-top:12px}
+.note-when input{padding:12px 10px}
+/* Safari gives dates their own width unless told otherwise. */
+input.note-date{-webkit-appearance:none;appearance:none;min-width:0;display:block;text-align:left}input.note-date::-webkit-date-and-time-value{text-align:left}
+.note-checks{display:flex;flex-wrap:wrap;column-gap:24px;margin-top:14px}.note-checks .check{margin-top:0}
+.note-fold{border-top:1px solid var(--line)}.note-checks+.note-fold{margin-top:14px}.note-fold>summary{min-height:52px;color:var(--ink);justify-content:space-between}
+.note-fold[open]{padding-bottom:18px}.note-fold>.f:first-of-type{margin-top:0}
+.note-sub{min-height:52px;padding:4px 0}.note-sub+.note-sub{border:0}
+.note-sub .icon{flex:none;background:none;color:var(--soft)}.note-x svg{transform:rotate(45deg)}
+#note-subs:not(:empty){margin-bottom:10px}#note-subs .note-sub{gap:6px}
+#note-unit{font-style:normal}
+#note-repeat:not([data-kind=week])>.f,#note-repeat[data-kind=none] .note-n,#note-repeat[data-kind=weekdays] .note-n{display:none}
+.note-tools{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);padding-top:18px}
+@media(max-width:350px){.note-when{grid-template-columns:1fr 1fr}.note-when .f:first-child{grid-column:1/-1}}

@@ -1,14 +1,13 @@
 """Writes Desk.shortcut and Desk Check.shortcut (unsigned) into a folder.
 Usage: python3 build-shortcut.py <folder> [address]
+Desk reads the calendars and opens the page; Desk Check only shows the lines. guide.html describes the same steps by hand.
 They must be signed on a Mac before an iPhone accepts them:
   shortcuts sign --mode anyone --input Desk.shortcut --output signed/Desk.shortcut"""
 import os, plistlib, sys, uuid
 
-HEALTH = [('Dietary Calories', 'kcal'), ('Protein', 'protein'), ('Carbohydrates', 'carbs'), ('Total Fat', 'fat'), ('Water', 'water'),
-          ('Sleep', 'sleep'), ('Resting Heart Rate', 'resting'), ('Heart Rate Variability', 'hrv')]
-DAYS_BACK, DAYS_AHEAD = 3, 30
+DAYS_AHEAD = 60
 DAY = 16  # NSCalendarUnitDay
-IS, NEXT, LAST = 4, 1000, 1001
+NEXT = 1000  # "is in the next"
 ISO = [{'Type': 'WFDateFormatVariableAggrandizement', 'WFDateFormatStyle': 'Custom', 'WFDateFormat': "yyyy-MM-dd'T'HH:mm:ssXXX", 'WFISO8601IncludeTime': False}]
 
 
@@ -39,25 +38,24 @@ def text(*parts):
     return {'Value': {'string': s, 'attachmentsByRange': at}, 'WFSerializationType': 'WFTextTokenString'}
 
 
-def find(b, action, rows):
-    return b.add(action, WFContentItemFilter={'WFSerializationType': 'WFContentPredicateTableTemplate', 'Value': {
+def find(b, action, rows, sort):
+    return b.add(action, WFContentItemSortProperty=sort, WFContentItemSortOrder='Oldest First', WFContentItemFilter={'WFSerializationType': 'WFContentPredicateTableTemplate', 'Value': {
         'WFActionParameterFilterPrefix': 1, 'WFContentPredicateBoundedDate': False, 'WFActionParameterFilterTemplates': rows}})
 
 
 def dates(op, n): return {'Bounded': True, 'Operator': op, 'Property': 'Start Date', 'Removable': True, 'Values': {'Number': str(n), 'Unit': DAY}}
 
 
-def lines(b, source, name, word, details, action):
-    """One line per item: word | detail | detail ..."""
+def lines(b, source, name, details, action):
+    """One line per item: detail | detail ... Returns the results of the repeat."""
     group = str(uuid.uuid4()).upper()
     b.add('repeat.each', GroupingIdentifier=group, WFControlFlowMode=0, WFInput=attach(out(source, name)))
-    parts = [word]
+    parts = []
     for d in details:
         token = out(b.add(action, WFContentItemPropertyName=d, WFInput=attach(var('Repeat Item'))), d)
         parts += [' | ', iso(token) if d.endswith('Date') else token]
-    b.add('gettext', WFTextActionText=text(*parts))
-    end = b.add('repeat.each', GroupingIdentifier=group, WFControlFlowMode=2)
-    b.add('appendvariable', WFVariableName='Lines', WFInput=attach(out(end, 'Repeat Results')))
+    b.add('gettext', WFTextActionText=text(*parts[1:]))
+    return out(b.add('repeat.each', GroupingIdentifier=group, WFControlFlowMode=2), 'Repeat Results')
 
 
 def shortcut(name, address=None):
@@ -65,16 +63,9 @@ def shortcut(name, address=None):
     if address:
         b.add('comment', WFCommentActionText="The text below is Desk's address. Change it here if Desk moves.")
         base = b.add('gettext', WFTextActionText=address, CustomOutputName='Address')
-    for label, word in HEALTH:
-        kind = {'Bounded': True, 'Operator': IS, 'Property': 'Type', 'Removable': False,
-                'Values': {'Enumeration': {'Value': label, 'WFSerializationType': 'WFStringSubstitutableState'}}}
-        found = find(b, 'filter.health.quantity', [kind, dates(LAST, DAYS_BACK)])
-        lines(b, found, 'Health Samples', word, ['Start Date', 'End Date', 'Value'], 'properties.health.quantity')
-    found = find(b, 'filter.calendarevents', [dates(NEXT, DAYS_AHEAD)])
-    lines(b, found, 'Calendar Events', 'event', ['Start Date', 'End Date', 'Calendar', 'Title'], 'properties.calendarevents')
-    done = b.add('gettext', WFTextActionText='calendar')  # tells Desk the calendars were read, even with no events
-    b.add('appendvariable', WFVariableName='Lines', WFInput=attach(out(done, 'Text')))
-    all_ = b.add('text.combine', WFTextSeparator='New Lines', text=attach(var('Lines')))
+    found = find(b, 'filter.calendarevents', [dates(NEXT, DAYS_AHEAD)], 'Start Date')
+    results = lines(b, found, 'Calendar Events', ['Start Date', 'End Date', 'Calendar', 'Title'], 'properties.calendarevents')
+    all_ = b.add('text.combine', WFTextSeparator='New Lines', text=attach(results))
     if address:
         enc = b.add('urlencode', WFEncodeMode='Encode', WFInput=text(out(all_, 'Combined Text')))
         link = b.add('gettext', WFTextActionText=text(out(base, 'Address'), '#h=', out(enc, 'URL Encoded Text')))

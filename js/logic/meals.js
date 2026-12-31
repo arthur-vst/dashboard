@@ -1,6 +1,4 @@
 /* Meals: recipes, prices and the planner from Ticket Macro. No page access, so it can be tested on its own. */
-(function (root) {
-'use strict';
 const INGREDIENTS = {
   poulet: { name: "Blanc de poulet", kcal100: 165, protein100: 31, carbs100: 0, fat100: 3.6, pricePerKg: 8.5 },
   pouletCuisse: { name: "Cuisse de poulet (sans peau)", kcal100: 143, protein100: 18.5, carbs100: 0, fat100: 7.5, pricePerKg: 7 },
@@ -626,6 +624,4 @@ function readAnswer(text) {
   try { return JSON.parse(text.slice(a, b + 1)).map(clean).filter(Boolean); } catch (e) { return []; }
 }
 
-const api = { INGREDIENTS, RECIPES, PRESETS, KEYS, SLOTS, computeTotals, pickPlan, targets, swapMeal, shopping, average, quantity, clean, request, readAnswer };
-if (typeof module === "object") module.exports = api; else root.M = api;
-})(this);
+export { INGREDIENTS, RECIPES, PRESETS, KEYS, SLOTS, computeTotals, pickPlan, targets, swapMeal, shopping, average, quantity, clean, request, readAnswer };
