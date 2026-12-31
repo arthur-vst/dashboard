@@ -78,6 +78,9 @@ export function suggestions(S, today) {
   return [...out.values()].sort((a, b) => nextYearly(a.born, today).localeCompare(nextYearly(b.born, today)));
 }
 
+/* The yearly repeat for a calendar file: a 29 February falls on the last day of February each year. */
+export const yearly = p => p.born.slice(-5) === '02-29' ? 'YEARLY;BYMONTH=2;BYMONTHDAY=-1' : 'YEARLY';
+
 /* A note to find a gift, four days ahead, or today when it is closer than that. */
 export const giftText = p => 'Gift for ' + p.name;
 export const giftDay = (d, today) => { const x = addDays(d, -4); return x < today ? today : x; };

@@ -1,6 +1,6 @@
 /* Journal: a line a day and a mood. What is typed is kept at once; nothing is read into it. */
 import { S, save, dayOf, peek } from '../core/store.js';
-import { ui, on, onInput, page, card, hubRow, finder, sample, go, commit, change, render, share, shareFile, svg, row, ul, section, link, fold, $ } from '../core/ui.js';
+import { ui, on, onInput, page, card, hubRow, finder, sample, go, commit, change, render, share, shareFile, toast, svg, row, ul, section, link, fold, $ } from '../core/ui.js';
 import { esc, dt, today, addDays, addMonths, longDay, near, many, isDay } from '../core/util.js';
 import * as J from '../logic/journal.js';
 
@@ -72,7 +72,7 @@ page('journal', {
 onInput('journal-search', t => { const q = ui.journalSearch = t.value, on = !!q.trim(); $('#journal-found').innerHTML = on ? found(q) : ''; $('#journal-all').hidden = on; });
 on('journal-year', b => { ui.journalYear = b.dataset.v; render(); });
 on('journal-other', () => go('entry', { id: addDays(today(), -1) }));
-on('journal-export', () => { flush(); shareFile(`journal-${today()}.txt`, 'text/plain', J.asText(S)); });
+on('journal-export', () => { flush(); shareFile(`journal-${today()}.txt`, 'text/plain', J.asText(S)).catch(e => { if (e.name !== 'AbortError') toast('Your phone refused to share this.'); }); });
 
 /* ---------- one day ---------- */
 page('entry', {
@@ -88,7 +88,7 @@ const move = d => { ui.at = { id: d }; history.replaceState({ ...history.state, 
 on('journal-day', b => move(b.dataset.v));
 onInput('journal-goto', t => { if (isDay(t.value) && t.value <= today()) move(t.value); });
 on('journal-share', b => { const d = b.dataset.d; share('Journal', J.entryText({ d, text: J.lineOf(peek(d)), mood: J.moodOf(peek(d)) })); });
-on('journal-del', b => { const d = b.dataset.d; change('Day deleted', () => { delete S.days[d].journal; delete S.days[d].mood; }); });
+on('journal-del', b => { const d = b.dataset.d; change('Journal entry deleted', () => { const x = S.days[d]; if (x) { delete x.journal; delete x.mood; } }); });
 
 /* ---------- elsewhere ---------- */
 hubRow(40, () => {

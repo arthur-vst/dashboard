@@ -27,6 +27,8 @@ export function series(g) {
   return inOrder(g).map(x => { const was = v; v = howOf(g) === 'value' ? x.v : tidy(v + sign(g) * x.v); return { d: x.d, v, by: tidy(v - was) }; });
 }
 export const startOf = g => g.made || (g.log && g.log.length ? inOrder(g)[0].d : null);
+/* Goals counted in euros follow "Hide amounts" from Money. */
+export const secret = (S, g) => !!(S.settings && S.settings.hide) && g.kind === 'number' && /^(€|eur|euros?)$/i.test((g.unit || '').trim());
 export const active = g => !g.done && !g.off;
 
 export function progress(S, g, today) {
@@ -47,6 +49,7 @@ export function progress(S, g, today) {
     const from = g.from || 0, all = g.target - from, now = valueOf(g);
     share = all ? clamp((now - from) / all, 0, 1) : null;
     text = from || all < 0 ? `${withUnit(now, g.unit)}, aiming for ${withUnit(g.target, g.unit)}` : `${num(now, 2)} of ${withUnit(g.target, g.unit)}`;
+    if (secret(S, g)) text = 'Amounts hidden';
     if (single(g)) step = 1 / Math.abs(all);
   }
   return { share, text, pace: paceOf(g, share, today, step) };
@@ -122,5 +125,7 @@ export function yearLine(y, today) {
 /* Goals written in the second half of December are for the coming year. */
 export const nextStart = (today, y) => today < y + '-01-01' ? y + '-01-01' : today;
 export const planYear = (S, today) => { const y = today.slice(0, 4); return today.slice(5) >= '12-15' && !S.goals.some(g => active(g) && g.by && g.by.slice(0, 4) <= y) ? String(+y + 1) : y; };
+/* The year a new goal is for: the one being looked at, but never the last days of a year. */
+export const newYear = (chosen, today) => { const y = today.slice(0, 4); return chosen > y ? chosen : today.slice(5) >= '12-15' ? String(+y + 1) : y; };
 /* Which year's list a goal is in: its due year, or this year when that has gone by. Null without a date. */
 export const yearOf = (g, today) => !g.by ? null : active(g) && g.by < today.slice(0, 4) ? today.slice(0, 4) : g.by.slice(0, 4);

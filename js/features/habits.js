@@ -112,7 +112,7 @@ function form(h, name) {
       const days = picked(), id = h ? h.id : uid(), n = readCount(v.count);
       commit(() => {
         if (!h) S.habits.push({ id, name: '', days: [], log: {}, made: today() });
-        const x = byId('habits', id); x.name = v.name.trim(); x.days = days.length === 7 ? [] : days; if (n !== H.timesOf(x)) H.recount(x, n);
+        const x = byId('habits', id); x.name = v.name.trim(); H.setDays(x, days.length === 7 ? [] : days, today()); if (n !== H.timesOf(x)) H.recount(x, n);
       });
     }
   });

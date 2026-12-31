@@ -2,7 +2,7 @@
 
 A page with no build step and no dependencies, served as plain files from this folder. Code is ES modules.
 
-- `js/core/` is shared by everything. `util.js`, `parse.js`, `plan.js` and `merge.js` are pure and tested in Node. `store.js` holds the data (`S`) and its whole shape in `blank()`. `ui.js` has navigation, sheets, undo and the small HTML pieces. `charts.js` has bars and a line.
+- `js/core/` is shared by everything. `util.js`, `parse.js`, `plan.js`, `merge.js` and `tidy.js` are pure and tested in Node. `tidy.js` gives every loaded value its right type. `merge.js` takes back one change without touching later ones, and puts two open windows together. `store.js` holds the data (`S`) and its whole shape in `blank()`. `ui.js` has navigation, sheets, undo and the small HTML pieces. `charts.js` has bars and a line.
 - `js/logic/` is pure logic for one subject. It takes `S` as an argument and never touches the page.
 - `js/features/` has one file per subject. It registers its pages, Today cards, Life rows, search and sample data with the functions in `ui.js`.
 - `css/core.css` is the shared look; other files hold what one feature needs.

@@ -67,5 +67,14 @@ export default {
   async 'life: every row opens its page, and the demo has something to say'({ page, url, assert }) {
     await start(page, url + '?demo'); await page.click('nav [data-page=life]'); assert.match(await main(page), /Last seven days/); const ids = await page.$$eval('main .hub [data-page]', l => l.map(x => x.dataset.page)); assert.ok(['goals', 'habits', 'journal'].every(x => ids.includes(x)));
     for (const id of ids) { await page.click('nav [data-page=life]'); await page.click(`main .hub [data-page="${id}"]`); assert.ok((await main(page)).length > 5, id); }
+  },
+  async 'goals: a new one on the last day of the year, a reworded title, and hidden euros'({ page, url, assert }) {
+    await page.clock.install({ time: new Date(2026, 11, 31, 10) }); await page.goto(url + 'manifest.webmanifest');
+    await page.evaluate(() => { const g = { id: 'g', title: 'Save for the house', kind: 'number', unit: '€', from: 0, target: 3000, by: '2026-12-31', made: '2026-01-01', how: 'add', log: [{ d: '2026-12-01', v: 1200 }], steps: [], done: null }; localStorage['desk.v2'] = JSON.stringify({ v: 2, goals: [g], settings: { hide: true } }); });
+    await start(page, url); const none = async where => { const h = await page.evaluate(() => document.querySelector('#view').innerHTML + document.querySelector('#sheet').innerHTML + document.querySelector('#toast').innerHTML); assert.ok(!/1[,.]?[23]00|3[,.]?000|1[,.]?8[05]0/.test(h), where); };
+    await has(page, /Amounts hidden/); await none('today'); await tab(page, 'goals'); await none('goals'); await page.click('main [data-page=goal]'); await none('goal');
+    await page.click('[data-a=goal-log]'); await none('log'); await page.fill('dialog [name=v]', '50'); await ok(page); await none('logged'); await page.click('[data-a=goal-entry] >> nth=1'); await none('entry'); await ok(page); assert.deepEqual((await saved(page)).goals[0].log.map(x => x.v), [1200, 50]);
+    await page.click('[data-a=goal-edit]'); await page.fill('dialog [name=title]', 'Save for 1 house'); await none('edit'); await ok(page); const g = (await saved(page)).goals[0]; assert.deepEqual([g.title, g.target, g.unit, g.from], ['Save for 1 house', 3000, '€', 0]);
+    await page.click('main .back'); await page.click('[data-a=goal-new]'); await page.fill('dialog [name=title]', 'Read 12 books'); await ok(page); const n = (await saved(page)).goals[1]; assert.deepEqual([n.made, n.by], ['2027-01-01', '2027-12-31']);
   }
 };

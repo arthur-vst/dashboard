@@ -1,5 +1,6 @@
 /* Appearance, calendars, goals, the shape of a day, and the person's own copy of their data. */
-import { S, CAT, save, shape, forget, replace, demo } from '../core/store.js';
+import { S, CAT, save, shape, blank, forget, replace, demo } from '../core/store.js';
+import { takeBack } from '../core/merge.js';
 import { on, onInput, page, card, commit, change, open, ask, render, toast, setNotice, shareFile, parts, section, link, facts, fold, meter, esc, $ } from '../core/ui.js';
 import { today, addDays, iso, hm, near, dt, num, many, pos, pad, shortDay } from '../core/util.js';
 import { guessCat } from '../core/parse.js';
@@ -80,7 +81,7 @@ export async function saveCopy() {
   commit(() => { S.lastCopy = now; }); toast('Copy saved');
 }
 on('set-copy', saveCopy);
-const holds = s => [['Notes', s.tasks.length], ['Habits', s.habits.length], ['Days with entries', Object.keys(s.days).length], ['Workouts', s.sessions.length], ['Accounts', s.accounts.length], ['Goals', s.goals.length], ['People', s.people.length], ['Calendar events', s.events.length]].filter(x => x[1]).map(x => [x[0], num(x[1])]);
+const holds = s => [['Notes', s.tasks.length], ['Habits', s.habits.length], ['Days with entries', Object.keys(s.days).length], ['Workouts', s.sessions.length], ['Accounts', s.accounts.length], ['Subscriptions', s.subs.length], ['Savings goals', s.pots.length], ['Recipes', s.meals.extra.length], ['Goals', s.goals.length], ['People', s.people.length], ['Calendar events', s.events.length]].filter(x => x[1]).map(x => [x[0], num(x[1])]);
 let chooser;
 export function loadCopy() {
   chooser = document.createElement('input'); chooser.type = 'file'; chooser.accept = '.json,application/json';
@@ -97,8 +98,10 @@ on('set-load', loadCopy);
 on('set-erase', () => ask('Erase everything?', 'This removes every note, habit, workout, meal, balance, goal, person and journal entry from Desk on this phone. Your iPhone calendars are not touched. You can bring it back until you close Desk.', 'Erase everything', () => {
   erased = JSON.stringify(S); forget(); setNotice(''); save(); render(); toast('Everything erased', unerase);
 }));
-function unerase() { if (!erased) return; const old = JSON.parse(erased); erased = null; replace(old); save(); render(); }
-on('set-unerase', () => { const old = JSON.parse(erased); erased = null; change('Everything is back', () => replace(old)); });
+/* What was written after erasing stays beside what comes back. */
+const recovered = () => { const old = JSON.parse(erased); erased = null; replace(takeBack(old, blank(), S)); };
+function unerase() { if (!erased) return; recovered(); save(); render(); }
+on('set-unerase', () => { if (erased) change('Everything is back', recovered); });
 
 /* ---------- a gentle reminder on Today ---------- */
 card(6, () => demo || !R.copyDue(S, today()) ? '' : `<section class="set-remind"><p>${S.lastCopy ? `Your last copy is ${many(R.copyAge(S, today()), 'day')} old.` : 'Your data has no copy yet.'} <span class="soft">Without one, clearing Safari would lose everything.</span></p><div class="row"><button class="btn" data-a="set-copy">Save a copy</button>${link('data-a="set-later"', 'Not this week')}</div></section>`);

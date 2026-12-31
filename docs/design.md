@@ -27,3 +27,11 @@ Approved in conversation on 30 December 2026.
 - One set of daily goals, shared with Food. Lunch and dinner together cover the whole goal, as in the original.
 - A swap never brings back the meal being replaced (the original could).
 - The original asked Claude for recipes directly. A public page cannot hold a key and Desk sends nothing, so the request is copied and the answer pasted.
+
+**Rebuilt (31 December 2026):** the user asked to drop the Health import, keep only the calendars, and rebuild the app freely. This replaces what is said above about Health.
+- The shortcut sends one line per event: `start | end | calendar | title`. Lines from the old Health shortcut are skipped quietly.
+- Sleep, food, water and weight are typed in. Figures that came from Health earlier became ordinary entries.
+- Five tabs: Today, Notes, Calendar, Body, Life. Life holds money, goals, habits, journal, focus, people and the review.
+- Desk writes to the iPhone calendar only through a file the person opens.
+- Undo takes back one change and leaves what was done since. Each window takes in what another one saved before it saves.
+- Patterns ("what went together") need at least 10 days on each side and are never called a cause.

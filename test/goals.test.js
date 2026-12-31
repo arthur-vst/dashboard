@@ -48,3 +48,11 @@ test('years', () => {
   assert.equal(G.planYear(S, '2026-12-30'), '2027'); assert.equal(G.planYear(S, '2026-12-01'), '2026'); assert.equal(G.planYear({ goals: [goal({ by: '2026-12-31' })] }, '2026-12-30'), '2026');
   assert.equal(G.yearOf(goal({ by: '2026-06-01' }), '2027-01-02'), '2027'); assert.equal(G.nextStart('2026-12-30', '2027'), '2027-01-01'); assert.equal(G.withUnit(1, 'books'), '1 book'); assert.equal(G.withUnit(1, 'fois'), '1 fois');
 });
+
+test('a goal written in the last days of a year is for the next one', () => {
+  assert.equal(G.newYear('2026', '2026-12-31'), '2027'); assert.equal(G.newYear('2026', '2026-06-01'), '2026'); assert.equal(G.newYear('2028', '2026-06-01'), '2028'); assert.equal(G.newYear('2026', '2027-01-01'), '2027');
+});
+test('amounts in euros hide with the other amounts', () => {
+  const g = { kind: 'number', from: 0, target: 3000, unit: '€', log: [{ d: '2026-12-01', v: 1200 }], steps: [] }, S = hide => ({ settings: { hide }, habits: [] });
+  assert.equal(G.progress(S(false), g, '2026-12-31').text, '1,200 of 3,000 €'); assert.equal(G.progress(S(true), g, '2026-12-31').text, 'Amounts hidden'); assert.ok(!G.secret(S(true), { ...g, unit: 'books' }));
+});

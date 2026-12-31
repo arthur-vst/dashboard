@@ -54,3 +54,16 @@ test('words find pages and actions', () => {
   assert.ok(F.PAGES.some(p => p.page === 'settings' && F.matches(p.words, 'Réglages')));
   assert.equal(F.raw('L&#39;&#60;b&#62; &amp; x'), "L'<b> & x"); assert.deepEqual(F.remember(['léa', 'gym'], 'Lea'), ['Lea', 'gym']);
 });
+
+test('counts are not compared with a period that was hardly recorded', () => {
+  const S = blank(); S.tasks = ['2025-12-20', '2026-03-01', '2026-04-01'].map(d => note({ done: ms(d) })); const change = () => R.rows(S, R.period('year', 0, '2026-12-31'), '2026-12-31')[0].change;
+  assert.equal(change(), null); S.tasks.push(note({ made: ms('2025-02-01') })); assert.deepEqual(change(), { up: true, text: '+1' });
+});
+test('the last day and the first day of a year', () => {
+  assert.deepEqual((p => [p.a, p.z, p.pz, p.running])(R.period('year', 0, '2026-12-31')), ['2026-01-01', '2026-12-31', '2025-12-31', false]);
+  assert.deepEqual((p => [p.a, p.pa, p.pz])(R.period('year', 0, '2027-01-01')), ['2027-01-01', '2026-01-01', '2026-01-01']); assert.deepEqual((p => [p.a, p.z])(R.period('week', 0, '2027-01-01')), ['2026-12-28', '2027-01-03']);
+});
+test('an average of one day is not compared with a year', () => {
+  const S = blank(), mood = () => R.rows(S, R.period('year', 0, T), T).find(r => r.key === 'mood').change; for (let i = 0; i < 9; i++) S.days[addDays(T, -i)] = { mood: 3 };
+  S.days['2025-12-20'] = { mood: 5 }; assert.equal(mood(), null); for (let i = 1; i < 5; i++) S.days['2025-11-0' + i] = { mood: 5 }; assert.deepEqual(mood(), { up: false, text: '−2' });
+});
