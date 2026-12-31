@@ -1,6 +1,7 @@
 /* The person's data: its shape, reading, saving and undo. Everything lives in S. */
 import { iso, today, uid, isDay } from './util.js';
 import { newTask } from './parse.js';
+import { takeBack } from './merge.js';
 import * as M from '../logic/meals.js';
 
 export const CAT = { perso: 'Perso', travail: 'Travail', famille: 'Famille', fetes: 'Fêtes' };
@@ -82,24 +83,37 @@ const KEY = 'desk.v2', OLD = 'desk.v1';
 export let S = blank();
 export let demo = false, unreadable = false;
 let onFail = () => {};
+/* What this window last read or wrote, as saved and as it then stood in S. */
+let seen = null, base = null;
 
+/* Never lose something we could not read. */
+const putAside = raw => { try { localStorage.setItem('desk.unreadable', raw); } catch (e) { /* full */ } };
+const parsed = raw => { try { return shape(JSON.parse(raw)); } catch (e) { return null; } };
 export function read() {
   let raw = null;
-  try { raw = localStorage.getItem(KEY) || localStorage.getItem(OLD); if (!raw) return blank(); const s = shape(JSON.parse(raw)); if (s) return s; } catch (e) { /* handled below */ }
-  /* Never overwrite something we could not read. */
-  unreadable = true; try { if (raw) localStorage.setItem('desk.unreadable', raw); } catch (e) { /* full */ }
+  try { seen = localStorage.getItem(KEY); raw = seen || localStorage.getItem(OLD); if (!raw) return blank(); } catch (e) { unreadable = true; return blank(); }
+  const s = parsed(raw); if (s) return s;
+  unreadable = true; putAside(raw);
   return blank();
 }
-export function start({ sample, fail }) { onFail = fail; demo = !!sample; S = sample ? shape(sample()) : read(); }
+export function start({ sample, fail }) { onFail = fail; demo = !!sample; S = sample ? shape(sample()) : read(); base = JSON.stringify(S); }
+/* The shortcut opens Desk in a new window each time, and the older ones stay behind with older data. Takes in what another
+   window saved since, keeping what is not saved yet here. True when something changed. */
+export function catchUp() {
+  if (demo) return false;
+  let raw; try { raw = localStorage.getItem(KEY); } catch (e) { return false; }
+  if (raw === seen || raw === null) return false;
+  const now = parsed(raw); seen = raw; if (!now) { putAside(raw); return false; }
+  const was = JSON.parse(base); base = JSON.stringify(now); S = takeBack(now, was, S);
+  return true;
+}
 export function save() {
   if (demo) return true;
-  try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { onFail(); return false; }
+  try { catchUp(); const raw = JSON.stringify(S); localStorage.setItem(KEY, raw); seen = base = raw; return true; } catch (e) { onFail(); return false; }
 }
 export function replace(next) { S = next; }
 /* Leaves nothing behind, not even what the first Desk saved. */
 export function forget() { S = blank(); if (!demo) for (const k of [OLD, 'desk.v1.unreadable', 'desk.unreadable']) try { localStorage.removeItem(k); } catch (e) { /* blocked */ } }
-export const isOurs = key => key === KEY;
-
 export const byId = (name, id) => S[name].find(x => x.id === id);
 /* A day to write to. Use peek() to only look, so empty days are not created. */
 export const dayOf = (d = today()) => { const x = S.days[d] = S.days[d] || {}; x.food = x.food || []; x.water = x.water || 0; return x; };

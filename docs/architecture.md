@@ -2,7 +2,7 @@
 
 A page with no build step and no dependencies, served as plain files from this folder. Code is ES modules.
 
-- `js/core/` is shared by everything. `util.js`, `parse.js` and `plan.js` are pure and tested in Node. `store.js` holds the data (`S`) and its whole shape in `blank()`. `ui.js` has navigation, sheets, undo and the small HTML pieces. `charts.js` has bars and a line.
+- `js/core/` is shared by everything. `util.js`, `parse.js`, `plan.js` and `merge.js` are pure and tested in Node. `store.js` holds the data (`S`) and its whole shape in `blank()`. `ui.js` has navigation, sheets, undo and the small HTML pieces. `charts.js` has bars and a line.
 - `js/logic/` is pure logic for one subject. It takes `S` as an argument and never touches the page.
 - `js/features/` has one file per subject. It registers its pages, Today cards, Life rows, search and sample data with the functions in `ui.js`.
 - `css/core.css` is the shared look; other files hold what one feature needs.
@@ -12,6 +12,7 @@ A page with no build step and no dependencies, served as plain files from this f
 - Change data only inside `commit(fn)` or `change(message, fn)`. Use `change` for anything that finishes, removes or replaces something, so it can be undone.
 - Everything the person or a calendar wrote goes through `esc()` before it becomes HTML.
 - The page talks to nobody. The security policy blocks it, and nothing may weaken that.
+- Several windows can be open: the shortcut opens a new one each time. `save()` and every tap first take in what another window saved (`catchUp()`), so look things up in `S` by id when a handler runs.
 - Missing is never shown as zero.
 - After a change, run `node tools/stamp.mjs`, or phones keep the old version. A test checks it.
 

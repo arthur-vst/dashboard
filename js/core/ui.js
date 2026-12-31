@@ -1,5 +1,6 @@
 /* The page: navigation, sheets, messages, and small pieces of HTML that every feature shares. */
 import { S, save, replace, demo, CAT, MARK } from './store.js';
+import { takeBack } from './merge.js';
 import { esc, today, uid, near, longDay, dt, addDays, pad } from './util.js';
 
 export const $ = (s, root = document) => root.querySelector(s);
@@ -34,6 +35,8 @@ export const ui = { page: 'today', at: {}, open: {}, pick: {}, filter: null };
 /* ---------- navigation ---------- */
 const TABS = [['today', 'Today'], ['notes', 'Notes'], ['calendar', 'Calendar'], ['body', 'Body'], ['life', 'Life']];
 const place = () => ({ desk: 1, page: ui.page, at: ui.at, y: scrollY });
+/* Stays where one is, as a step of its own: used when going back was refused, or the address changed. */
+export const stepHere = push => history[push ? 'pushState' : 'replaceState'](place(), '');
 /* go('money'), go('person', { id }): opens a page. The iPhone's swipe back returns to the previous one. */
 export function go(id, at = {}) {
   if (!pages[id]) id = 'today';
@@ -62,7 +65,12 @@ export function render(top) {
 /* commit(() => { S.x = … }): change, save, draw. */
 export const commit = fn => { fn(); save(); render(); };
 /* change('Note deleted', () => …): the same, with a message and an Undo button. Use it for anything that removes or finishes something. */
-export function change(msg, fn) { const before = JSON.stringify(S); fn(); save(); render(); toast(msg, () => { replace(JSON.parse(before)); save(); render(); }); }
+export const REFUSED = 'Your phone refused to save this. Save a copy from Settings.';
+export function change(msg, fn) {
+  const before = JSON.stringify(S); fn(); const after = JSON.stringify(S), kept = save(); render();
+  /* Only this change goes back: what was done since, here or in another window, stays. */
+  toast(kept ? msg : REFUSED, () => { replace(takeBack(JSON.parse(before), JSON.parse(after), S)); save(); render(); });
+}
 let timer, undo; const bubble = $('#toast');
 export function toast(msg, takeBack) {
   undo = takeBack; const t = bubble; (sheet.open ? sheet : document.body).append(t); /* a sheet hides everything outside it */ t.innerHTML = `<span>${esc(msg)}</span>${takeBack ? '<button data-a="undo">Undo</button>' : ''}`; t.classList.add('on');
@@ -71,19 +79,24 @@ export function toast(msg, takeBack) {
 on('undo', () => { const u = undo; undo = null; bubble.classList.remove('on'); if (u) u(); });
 
 /* ---------- sheets ---------- */
-export const sheet = $('#sheet'); let now = null, opener = null;
+export const sheet = $('#sheet'); let now = null, opener = null, touched = false;
+/* Something was typed or chosen in the open sheet and not sent yet. */
+export const unsent = () => sheet.open && touched && !!now && !!now.ok;
+export const UNSENT = 'Save or cancel this first.';
 /* open({ title, html, ok: 'Save', save: values => …, check: values => 'message' or '', extra: html beside the button, closed: () => … }).
    Values come from the fields' names. Without `ok` it only shows something. */
 export function open(o) {
   if (!sheet.open) opener = document.activeElement;
-  now = o; document.body.append(bubble);
+  now = o; touched = false; document.body.append(bubble);
   sheet.innerHTML = `<form data-f="sheet"><div class="head"><h2>${esc(o.title)}</h2><button type="button" class="link" data-a="close">${o.ok ? 'Cancel' : 'Close'}</button></div>${o.html}<p id="sherr" class="down small" role="alert"></p>${o.ok || o.extra ? `<div class="foot">${o.extra || ''}${o.ok ? `<button class="btn main">${esc(o.ok)}</button>` : ''}</div>` : ''}</form>`;
   sheet.setAttribute('aria-label', o.title);
   if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0;
 }
 export const close = () => sheet.close();
 on('close', close);
-sheet.addEventListener('click', e => { if (e.target === sheet) close(); });
+sheet.addEventListener('input', () => { touched = true; });
+/* A tap outside the sheet closes it. Its own padding is not outside. */
+sheet.addEventListener('click', e => { const r = sheet.getBoundingClientRect(); if (e.target !== sheet || (e.clientY >= r.top && e.clientX >= r.left && e.clientX <= r.right)) return; if (unsent()) toast(UNSENT); else close(); });
 sheet.addEventListener('close', () => { if (sheet.open) return; /* another one opened meanwhile */ document.body.append(bubble); const o = now; now = null; if (o && o.closed) o.closed(); if (opener && opener.isConnected) opener.focus({ preventScroll: true }); });
 onForm('sheet', v => {
   const o = now, bad = o && o.check && o.check(v);
@@ -103,7 +116,7 @@ export const radios = (cur, map, name) => `<div class="chips" data-radio>${Objec
 on('radio', b => { const g = b.closest('[data-radio]'); $$('button', g).forEach(x => x.setAttribute('aria-pressed', x === b)); const i = $('input', g); i.value = b.dataset.v; i.dispatchEvent(new Event('input', { bubbles: true })); });
 /* Weekday buttons; read them with picked(). */
 export const dayPick = (days, label = 'Days') => `<div class="f"><span>${label}</span><div class="chips tight">${[1, 2, 3, 4, 5, 6, 0].map(i => `<button type="button" class="chip plain" data-a="toggle" data-wd="${i}" aria-pressed="${days.includes(i)}" aria-label="${dt(addDays('2026-11-01', i), { weekday: 'long' })}">${dt(addDays('2026-11-01', i), { weekday: 'narrow' })}</button>`).join('')}</div></div>`;
-on('toggle', b => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'));
+on('toggle', b => { touched = true; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
 export const picked = () => $$('[data-wd][aria-pressed=true]', sheet).map(b => +b.dataset.wd);
 /* A red Delete button for a sheet's `extra`. */
 export const danger = (action, id, label = 'Delete') => `<button type="button" class="btn danger" data-a="${action}" data-id="${esc(id)}">${label}</button>`;

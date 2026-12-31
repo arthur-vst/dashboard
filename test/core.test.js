@@ -37,6 +37,9 @@ test('quick notes in English and French', () => {
   assert.deepEqual(q('gym tomorrow 6pm 1h30'), ['Gym', '2026-12-31', '18:00', 90, false, 'perso']);
   assert.deepEqual(q('payer loyer le 3/1'), ['Payer loyer', '2027-01-03', null, 30, false, 'perso']);
   assert.deepEqual(q('buy 3 lemons'), ['Buy 3 lemons', null, null, 30, false, 'perso']);
+  /* Words that only begin like a month, and a plain English "a", stay in the note. */
+  for (const x of ['Buy 3 decorations', 'Read 4 novels', '2 octopus plushies', 'Buy a 10 pack']) assert.deepEqual(q(x).slice(0, 3), [x, null, null]);
+  assert.deepEqual(q('dentist 3 sept. a 18h'), ['Dentist', '2027-09-03', '18:00', 30, false, 'perso']); assert.deepEqual(q('party 5 déc').slice(0, 2), ['Party', '2027-12-05']);
   assert.deepEqual(q('demain'), ['Demain', '2026-12-31', null, 30, false, 'perso']);
 });
 test('low energy keeps what matters and loses nothing', () => {

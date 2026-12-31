@@ -48,7 +48,7 @@ export default {
     assert.deepEqual((await on()).map(x => x.title), ['Payment: Netflix, €13.49']);
     await page.click('[data-a=money-sub][data-id]'); await page.fill('[name=price]', '14'); await ok(page);
     assert.deepEqual((s => [s.next, s.price])((await saved(page)).subs[0]), ['2024-01-31', 14]);
-    await page.click('[data-a=money-hide]'); assert.deepEqual((await on()).map(x => x.title), ['Netflix']); await page.click('[data-a=money-hide]');
+    await page.click('[data-a=money-hide]'); assert.deepEqual((await on()).map(x => x.title), ['Payment: Netflix']); await page.click('[data-a=money-hide]');
     await page.click('[data-page=subscriptions]'); await page.click('[data-a=money-sub][data-id]'); await page.click('[data-a=money-sub-off]');
     assert.equal((await on()).length, 0); assert.match(await page.innerText('#view'), /Paused/);
     await page.click('[data-a=money-sub][data-id]'); await page.click('[data-a=money-sub-off]'); assert.equal((await on()).length, 1);

@@ -1,5 +1,5 @@
 /* Notes: writing them down, the wall, the edit sheet, moving and finishing. */
-import { S, CAT, byId } from '../core/store.js';
+import { S, CAT, byId, demo } from '../core/store.js';
 import { $, $$, on, onForm, onInput, page, finder, ui, render, change, commit, open, close, sheet, field, area, check, radios, dayPick, picked, danger, tick, svg, link, section, ul, fold, seg, catChips, ics, share, shareFile, toast } from '../core/ui.js';
 import { esc, today, day, dt, many, toMin, uid } from '../core/util.js';
 import { finishTask } from '../core/plan.js';
@@ -7,8 +7,9 @@ import * as N from '../logic/notes.js';
 import { startFocus } from './focus.js';
 
 /* ---------- writing one down ---------- */
-/* What is being typed survives a redraw. One draft per day, and one without a day. */
-const drafts = {};
+/* What is being typed survives a redraw, and Safari reloading a window it had put away. One draft per day, and one without a day. */
+const drafts = (() => { try { return JSON.parse(sessionStorage.getItem('desk.drafts')) || {}; } catch (e) { return {}; } })();
+const keepDrafts = () => { if (!demo) try { sessionStorage.setItem('desk.drafts', JSON.stringify(drafts)); } catch (e) { /* only until the page is closed */ } };
 const how = d => ({ today: today(), on: d || null, cat: ui.filter });
 const facts = t => [...N.when(t, today()), CAT[t.cat], t.imp ? 'important' : ''].filter(Boolean).join(', ');
 function look(text, d) {
@@ -20,11 +21,11 @@ export function capture(placeholder, d) {
   const key = d || '', text = drafts[key] || '', rows = text.split('\n').reduce((n, l) => n + 1 + Math.floor(l.length / 26), 0);
   return `<form class="cap gap2" data-f="capture" data-date="${esc(key)}"><div class="row"><textarea class="grow" name="q" rows="${rows}" data-i="cap-look" aria-label="New note" aria-describedby="cap${esc(key)}" placeholder="${esc(placeholder || 'New note')}" autocomplete="off">${esc(text)}</textarea><button class="btn main">Add</button></div><p class="cap-look" id="cap${esc(key)}">${look(text, d)}</p></form>`;
 }
-onInput('cap-look', el => { const f = el.closest('form'); drafts[f.dataset.date] = el.value; $('.cap-look', f).innerHTML = look(el.value, f.dataset.date); });
+onInput('cap-look', el => { const f = el.closest('form'); drafts[f.dataset.date] = el.value; keepDrafts(); $('.cap-look', f).innerHTML = look(el.value, f.dataset.date); });
 onForm('capture', (v, f) => {
   const add = N.readLines(v.q, how(f.dataset.date)), t = add[0];
   if (!t) { $('textarea', f).focus(); return; }
-  delete drafts[f.dataset.date];
+  delete drafts[f.dataset.date]; keepDrafts();
   change(add.length > 1 ? many(add.length, 'note') + ' added' : `Added: ${t.text}${t.date ? ', ' + N.nearLow(t.date, today()) : ''}${t.time ? ' at ' + t.time : ''}`, () => S.tasks.push(...add));
 });
 on('note-write', () => $('.cap textarea').focus());

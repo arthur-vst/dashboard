@@ -91,6 +91,8 @@ export function everyText(e) {
 }
 
 const WD = { sunday: 0, dimanche: 0, monday: 1, lundi: 1, tuesday: 2, tues: 2, tue: 2, mardi: 2, wednesday: 3, wed: 3, mercredi: 3, thursday: 4, thurs: 4, thu: 4, jeudi: 4, friday: 5, fri: 5, vendredi: 5, saturday: 6, samedi: 6 };
+/* Whole names or their usual short forms, so "buy 3 decorations" is not a day in December. */
+const MONTH = 'jan(?:v|vier|uary)?|f[eé]v(?:r|rier)?|feb(?:ruary)?|mars|mar|march|avr(?:il)?|apr(?:il)?|mai|may|juin|june?|juil(?:let)?|july?|ao[uû]t|aug(?:ust)?|sept?(?:ember|embre)?|oct(?:ober|obre)?|nov(?:ember|embre)?|d[eé]c(?:ember|embre)?';
 export const newTask = o => ({ id: uid(), text: '', note: '', cat: 'perso', date: null, time: null, mins: 30, imp: false, pin: false, done: null, every: null, subs: [], slot: null, made: Date.now(), ...o });
 
 /* "gym tomorrow 6pm 1h30 #perso !", "payer le loyer tous les mois le 3". */
@@ -111,7 +113,8 @@ export function parseQuick(line, today) {
   take(/\s(\d+)\s?(?:min|mins|minutes?)(?=\s)/i, m => { t.mins = +m[1] || 30; });
   const clock = (h, m) => { if (h > 23 || m > 59) return false; t.time = pad(h) + ':' + pad(m); };
   take(/\s(?:at |à |a )?(\d{1,2})(?::(\d\d))?\s?(am|pm)(?=\s)/i, m => +m[1] > 12 ? false : clock(+m[1] % 12 + (m[3].toLowerCase() === 'pm' ? 12 : 0), +(m[2] || 0)));
-  if (!t.time) take(/\s(?:at |à |a )(\d{1,2})(?:[h:](\d\d)?)?(?=\s)/i, m => clock(+m[1], +(m[2] || 0)));
+  /* "a 18h" is French without its accent, "a 10 pack" is not. */
+  if (!t.time) take(/\s(?:at |à |a (?=\d{1,2}[h:]))(\d{1,2})(?:[h:](\d\d)?)?(?=\s)/i, m => clock(+m[1], +(m[2] || 0)));
   if (!t.time) take(/\s(\d{1,2}):(\d\d)(?=\s)/, m => clock(+m[1], +m[2]));
   /* "2h" is a length, "18h" is a time of day. */
   if (!t.time) take(/\s(\d{1,2})h(\d\d)?(?=\s)/i, m => +m[1] >= 7 ? clock(+m[1], +(m[2] || 0)) : false);
@@ -122,7 +125,7 @@ export function parseQuick(line, today) {
   take(/\s(?:next week|la semaine prochaine|semaine prochaine)(?=\s)/i, () => { t.date = addDays(today, (8 - day(today).getDay()) % 7 || 7); }) ||
   take(new RegExp('\\s(?:on |next |le )?(' + names + ')(?=\\s)', 'i'), m => { t.date = addDays(today, (WD[m[1].toLowerCase()] - day(today).getDay() + 6) % 7 + 1); }) ||
   take(/\s(?:on |le )?(\d{1,2})\/(\d{1,2})(?=\s)/, m => setDM(+m[1], m[2] - 1)) ||
-  take(/\s(?:on |le )?(\d{1,2})(?:er|st|nd|rd|th)? (jan\w*|f[eé][bv]\w*|mars|march|a[vp]r\w*|mai|may|jui?n\w*|juil\w*|jul\w*|ao[uû]t|aug\w*|sep\w*|oct\w*|nov\w*|d[eé]c\w*)(?=\s)/i, m => setDM(+m[1], month(m[2])));
+  take(new RegExp('\\s(?:on |le )?(\\d{1,2})(?:er|st|nd|rd|th)? (' + MONTH + ')\\.?(?=\\s)', 'i'), m => setDM(+m[1], month(m[2])));
   function setDM(d, mo) {
     const y = day(today).getFullYear(); let x = new Date(y, mo, d);
     if (x.getMonth() !== mo || x.getDate() !== d) return false;

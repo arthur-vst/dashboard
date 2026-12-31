@@ -18,10 +18,10 @@ function editor(d) {
 
 /* ---------- keeping what is typed ---------- */
 /* Every key goes into S, so a redraw shows it; saving waits for a short pause, or for leaving. */
-let timer = null; const typed = {};
+let timer = null;
 const flush = () => { if (timer) { clearTimeout(timer); timer = null; save(); } };
 onInput('journal-line', t => {
-  const d = t.dataset.d; typed[d] = t.value; put(d, t.value);
+  put(t.dataset.d, t.value);
   clearTimeout(timer); timer = setTimeout(flush, 400);
 });
 function put(d, text) { if (text) dayOf(d).journal = text; else if (S.days[d]) delete S.days[d].journal; }
@@ -39,14 +39,6 @@ document.addEventListener('focusin', e => {
 /* Runs once a redraw is over: a tap made later puts the caret where the finger is. */
 new MutationObserver(() => { if (last && !last.isConnected) last = null; }).observe($('#view'), { childList: true });
 document.addEventListener('focusout', e => { if (isLine(e.target)) flush(); });
-/* Undoing something else goes back to before it, which must not take away a line typed since. */
-document.addEventListener('click', e => {
-  if (!e.target.closest('[data-a=undo]')) return;
-  setTimeout(() => { let n = 0; for (const d in typed) if ((peek(d).journal || '') !== typed[d]) { put(d, typed[d]); n++; } if (n) { save(); render(); } });
-}, true);
-/* Another window may have written since. */
-addEventListener('storage', () => { for (const d in typed) delete typed[d]; });
-
 on('journal-mood', b => { const { d } = b.dataset, v = +b.dataset.v; commit(() => { const x = dayOf(d); if (x.mood === v) delete x.mood; else x.mood = v; }); });
 
 /* ---------- Today ---------- */
@@ -96,7 +88,7 @@ const move = d => { ui.at = { id: d }; history.replaceState({ ...history.state, 
 on('journal-day', b => move(b.dataset.v));
 onInput('journal-goto', t => { if (isDay(t.value) && t.value <= today()) move(t.value); });
 on('journal-share', b => { const d = b.dataset.d; share('Journal', J.entryText({ d, text: J.lineOf(peek(d)), mood: J.moodOf(peek(d)) })); });
-on('journal-del', b => { const d = b.dataset.d; delete typed[d]; change('Day deleted', () => { delete S.days[d].journal; delete S.days[d].mood; }); });
+on('journal-del', b => { const d = b.dataset.d; change('Day deleted', () => { delete S.days[d].journal; delete S.days[d].mood; }); });
 
 /* ---------- elsewhere ---------- */
 hubRow(40, () => {
