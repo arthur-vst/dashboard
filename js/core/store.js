@@ -1,8 +1,9 @@
 /* The person's data: its shape, reading, saving and undo. Everything lives in S. */
-import { iso, today, uid, isDay } from './util.js';
+import { iso, today, uid, isDay, hm } from './util.js';
 import { newTask } from './parse.js';
 import { takeBack } from './merge.js';
 import * as M from '../logic/meals.js';
+import { tidy } from '../logic/tidy.js';
 
 export const CAT = { perso: 'Perso', travail: 'Travail', famille: 'Famille', fetes: 'Fêtes' };
 export const MARK = { perso: 'P', travail: 'T', famille: 'F', fetes: 'Fê' };
@@ -42,9 +43,10 @@ function fromV1(o) {
   for (const d in o.days || {}) {
     const x = o.days[d] || {}, h = x.health || {}, y = n.days[d] = {};
     y.food = (x.food || []).slice();
-    if (['kcal', 'protein', 'carbs', 'fat'].some(k => h[k])) y.food.push({ id: 'h' + d, name: 'From Health', kcal: Math.round(h.kcal || 0), protein: Math.round(h.protein || 0), carbs: Math.round(h.carbs || 0), fat: Math.round(h.fat || 0) });
+    if (['kcal', 'protein', 'carbs', 'fat'].some(k => h[k])) y.food.push({ id: 'h' + d, name: 'From Health', ...Object.fromEntries(M.KEYS.map(k => [k, h[k] > 0 ? Math.round(h[k]) : null])) });
     if (x.water || h.water) y.water = Math.round((x.water || 0) + (h.water || 0));
-    const s = (h.sleep && h.sleep.total) || x.sleep; if (s) y.sleep = s;
+    const s = (h.sleep && h.sleep.total) || x.sleep; if (s) y.sleep = Math.round(s);
+    if (s && h.sleep && h.sleep.from > 0 && h.sleep.to > h.sleep.from) Object.assign(y, { bed: hm(h.sleep.from), up: hm(h.sleep.to) });
   }
   n.sessions = (o.sessions || []).map(s => { const { health, ...r } = s; return health ? { ...r, mins: health.mins } : r; });
   const i = o.lastImport; n.lastImport = i && i.got && i.got.event !== undefined ? { at: i.at, count: i.got.event, bad: [], badCount: 0 } : null;
@@ -76,7 +78,7 @@ export function shape(o) {
   const m = b.meals = Object.assign(blank().meals, isObj(o.meals) ? o.meals : {});
   m.extra = list(m.extra, r => typeof r.id === 'string').map(r => { const c = M.clean(r); return c && { id: r.id, origin: r.origin === 'ai' ? 'ai' : 'custom', ...c }; }).filter(Boolean);
   if (!Array.isArray(m.plan) || !m.plan.length || !isDay(m.start) || !m.plan.every(d => d && M.SLOTS.every(s => d[s] && d[s].id && d[s].scale > 0))) m.plan = null;
-  return b;
+  return tidy(b, blank());
 }
 
 const KEY = 'desk.v2', OLD = 'desk.v1';

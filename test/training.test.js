@@ -27,6 +27,7 @@ test('sets are written shortly and read back', () => {
   assert.deepEqual(T.readSets('62,5x8, 60 kg x 8'), [{ kg: 62.5, reps: 8 }, { kg: 60, reps: 8 }]);
   assert.deepEqual(T.readSets('12, 12,10'), [12, 12, 10].map(reps => ({ kg: null, reps })));
   assert.deepEqual(T.readSets('nothing'), []);
+  const mixed = [[60, 8], [60, 8], [60, 7], [62.5, 5], [null, 12], [null, 10]].map(([kg, reps]) => ({ kg, reps })); assert.deepEqual(T.readSets(T.setsText(mixed)), mixed, 'the way sets are shown can be typed too');
 });
 test('names compare without case, accents or double spaces', () => {
   const S = state([ses('a', '2026-05-01', [['Développé couché', 60, 8]])]);

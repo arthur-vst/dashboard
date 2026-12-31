@@ -72,7 +72,7 @@ on('tr-set', b => {
 /* Later sets that had the same value follow, so a new weight is entered once. Not redrawn, to keep the keyboard open. */
 onInput('tr-num', el => {
   const [i, j, k] = el.dataset.id.split(','), x = S.active.ex[i], old = x.sets[j][k], v = k === 'reps' ? (pos(el.value) === null ? null : Math.round(pos(el.value)) || null) : pos(el.value) || null;
-  x.sets[j][k] = v;
+  x.sets[j][k] = v; delete x.sets[j].best;
   if (k === 'kg') x.sets.forEach((s, q) => { if (q > j && !s.done && s.kg === old) s.kg = v; });
   save();
   x.sets.forEach((s, q) => { const b = $(`[data-a="tr-pick"][data-id="${i},${q}"]`); if (b) b.textContent = setWords(s); });

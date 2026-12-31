@@ -46,7 +46,7 @@ export function go(id, at = {}) {
   render(true);
 }
 export function back() { const p = pages[ui.page]; go(p && p.up ? p.up : 'today'); }
-on('go', b => go(b.dataset.page, b.dataset.id ? { id: b.dataset.id } : {}));
+on('go', b => { if (sheet.open) sheet.close(); go(b.dataset.page, b.dataset.id ? { id: b.dataset.id } : {}); });
 /* Changes the current page's parameters without adding a step to go back through. */
 export function stay(at) { ui.at = { ...ui.at, ...at }; history.replaceState(place(), ''); render(); }
 

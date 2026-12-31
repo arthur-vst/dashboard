@@ -1,12 +1,15 @@
 /* Nights. A night belongs to the day of waking up. Pure. */
-import { addDays, toMin, toTime } from '../core/util.js';
+import { addDays, day, toMin, toTime } from '../core/util.js';
 import { dayItems } from '../core/plan.js';
 import { sleepOf } from './body.js';
 
-/* Minutes from falling asleep to getting up, across midnight. Null when a time is missing or both are the same. */
-export function span(bed, up) {
+/* Minutes from falling asleep to getting up, across midnight. Null when a time is missing or both are the same.
+   With the day of waking up, the nights when the clocks change are an hour longer or shorter. */
+export function span(bed, up, d) {
   if (!/^\d\d:\d\d$/.test(bed || '') || !/^\d\d:\d\d$/.test(up || '')) return null;
-  return (toMin(up) - toMin(bed) + 1440) % 1440 || null;
+  const m = (toMin(up) - toMin(bed) + 1440) % 1440; if (!m || !d) return m || null;
+  const at = (x, t) => day(x).setHours(...t.split(':'));
+  return Math.round((at(d, up) - at(toMin(bed) > toMin(up) ? addDays(d, -1) : d, bed)) / 6e4) || null;
 }
 /* Sorted around a turning point, so 23:50 and 00:10 are neighbours. */
 const around = (times, pivot) => times.map(t => (toMin(t) - pivot + 1440) % 1440).sort((a, b) => a - b);

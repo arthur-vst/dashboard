@@ -49,3 +49,6 @@ test('after midnight the coming night is this one', () => {
   assert.deepEqual(Z.bedtime(S, new Date(`${T}T00:40:00`), T), { at: '00:00', wake: '08:00', d: T, event: 'Call', from: '09:00' });
   assert.equal(Z.bedtime(S, new Date(`${T}T12:00:00`), T), null);
 });
+test('the nights when the clocks change are an hour longer or shorter', () => {
+  assert.equal(Z.span('23:00', '07:00', '2027-03-28'), 420); assert.equal(Z.span('23:00', '07:00', '2026-10-25'), 540); assert.equal(Z.span('00:30', '08:00', '2027-01-01'), 450); assert.equal(Z.span('23:00', '07:00', '2027-01-01'), 480);
+});
