@@ -88,5 +88,17 @@ export default {
     await page.goto(url); await plan(page); await page.click('nav [data-page=today]'); await page.click('main [data-a=water]'); assert.match(await main(page), /0.25 L/);
     await page.click('main [data-a=meal-eat]'); assert.equal((await saved(page)).days[await day(page, 0)].food.length, 1); assert.equal(await page.getAttribute('main [data-a=meal-eat]', 'aria-pressed'), 'true');
     await page.click('main [data-a=food-open]'); assert.match(await main(page), /Add food/); await page.click('nav [data-page=today]'); await page.click('main [data-a=recipe-open]'); assert.match(await main(page), /Ingredients/); await page.click('.back'); assert.match(await main(page), /That day against your goals/);
+  },
+  'food: a weight typed for a new food never brings the figures of another one': async ({ page, url, assert }) => {
+    await food(page, url); const fresh = async (n, k, g) => { await page.click('[data-a=food-open]'); await page.click('[data-a=food-new]'); for (const [f, v] of [['name', n], ['kcal', k], ['g', g]]) await page.fill(`dialog [name=${f}]`, v); };
+    await fresh('Riz', '300', '150'); await save(page); await page.click('.back'); await page.click('[data-a=food-edit]'); await page.click('dialog [data-a=close]'); await fresh('Kiwi', '60', '100'); assert.equal(await page.inputValue('dialog [name=kcal]'), '60');
+  },
+  'food: a past day comes back only by the back link': async ({ page, url, assert }) => {
+    await food(page, url); const past = async () => { await page.click('[data-a=food-day][data-v="-1"]'); await page.click('[data-a=food-open]'); }, title = () => page.innerText('.foodday h2');
+    await past(); await page.click('.back'); assert.equal(await title(), 'Yesterday'); await page.click('[data-a=food-open]'); await page.click('nav [data-page=notes]'); await page.click('nav [data-page=body]'); assert.equal(await title(), 'Today');
+  },
+  'cooking: a slow tap on the timer line is not lost when a second passes': async ({ page, url, assert }) => {
+    await page.goto(url); await page.evaluate(() => { localStorage['desk.v2'] = JSON.stringify({ v: 2, meals: { timers: [{ id: 't', mins: 9, end: Date.now() + 5e5, recipe: 'x', name: "L'oeuf", scale: 1, people: 1, step: 1 }] } }); }); await page.reload();
+    const b = await page.locator('#dock [data-a=timer-stop]').boundingBox(); await page.mouse.move(b.x + 9, b.y + 9); await page.mouse.down(); await page.waitForTimeout(1200); await page.mouse.up(); assert.equal(await page.locator('#dock [data-dock=cook]').count(), 0);
   }
 };

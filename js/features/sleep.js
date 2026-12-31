@@ -11,25 +11,29 @@ const times = () => { const u = Z.usual(S, today()); return { bed: u.bed || '23:
 const LONGEST = 16 * 60;
 const spanBad = m => !m ? 'Enter both times.' : m > LONGEST ? `That makes ${dur(m)}. Check the two times.` : '';
 const FEEL = { 1: 'Worn out', 2: 'Tired', 3: 'So-so', 4: 'Good', 5: 'Fully rested' };
+/* Times typed for last night but not saved yet: the page may be drawn again before that. */
+let draft = null;
 const timeFields = (bed, up) => `<div class="sl-times" data-i="sl-span"><label><span>Asleep at</span><input type="time" name="bed" value="${bed}"></label><label><span>Up at</span><input type="time" name="up" value="${up}"></label></div>`;
 const put = (d, o) => { const x = dayOf(d); delete x.bed; delete x.up; Object.assign(x, o); };
 const clear = d => { const x = S.days[d]; for (const k of ['sleep', 'bed', 'up', 'rest']) delete x[k]; };
 
 /* ---------- entering ---------- */
-onInput('sl-span', el => { const f = el.closest('form'), m = Z.span(f.bed.value, f.up.value), out = $('[data-sl-total]', f); out.textContent = m ? dur(m) : 'Enter both times'; });
-onForm('sl-last', f => { const m = Z.span(f.bed, f.up), bad = spanBad(m); if (bad) return toast(bad); commit(() => put(today(), { sleep: m, bed: f.bed, up: f.up })); });
-on('sl-rest', b => { const v = +b.dataset.id; commit(() => { const x = dayOf(); if (x.rest === v) delete x.rest; else x.rest = v; }); });
+onInput('sl-span', el => { const f = el.closest('form'), m = Z.span(f.bed.value, f.up.value, f.d.value), out = $('[data-sl-total]', f); if (f.dataset.f === 'sl-last') draft = { d: f.d.value, bed: f.bed.value, up: f.up.value }; out.textContent = m ? dur(m) : 'Enter both times'; });
+onForm('sl-last', f => { const m = Z.span(f.bed, f.up, f.d), bad = spanBad(m); if (bad) return toast(bad); draft = null; commit(() => put(f.d, { sleep: m, bed: f.bed, up: f.up })); });
+on('sl-rest', b => { const v = +b.dataset.id; commit(() => { const x = dayOf(b.dataset.d); if (x.rest === v) delete x.rest; else x.rest = v; }); });
 /* One night, new or old: by its two times, or by hours. */
 on('sl-edit', b => {
-  const t = today(), d = b.dataset.id || Array.from({ length: 60 }, (_, i) => addDays(t, -i)).find(x => !sleepOf(S, x)) || t, x = peek(d), m = sleepOf(S, d), u = times(), hours = b.dataset.how === 'hours' || (!!m && !x.bed);
+  const t = today(), d = b.dataset.id || Array.from({ length: 60 }, (_, i) => addDays(t, -i)).find(x => !sleepOf(S, x)) || t, x = peek(d), m = sleepOf(S, d), u = times();
+  /* A night whose length is not simply up minus bed is shown by its hours, so saving never changes it by surprise. */
+  const hours = b.dataset.how === 'hours' || (!!m && Z.span(x.bed, x.up, d) !== m);
   const bed = x.bed || u.bed, up = x.up || u.up;
-  open({ title: m ? 'Edit this night' : 'Enter a night', html: `${field('Morning of', 'd', d, `type="date" max="${t}" required`)}<div class="f" data-i="sl-how">${radios(hours ? 'hours' : 'times', { times: 'Two times', hours: 'Hours' }, 'how')}</div>
-    <div data-how="times" ${hours ? 'hidden' : ''}>${timeFields(bed, up)}<p class="soft small gap0" data-sl-total>${dur(Z.span(bed, up))}</p></div>
+  open({ title: m ? 'Edit this night' : 'Enter a night', html: `${field('Morning of', 'd', d, `type="date" max="${t}" required data-i="sl-span"`)}<div class="f" data-i="sl-how">${radios(hours ? 'hours' : 'times', { times: 'Two times', hours: 'Hours' }, 'how')}</div>
+    <div data-how="times" ${hours ? 'hidden' : ''}>${timeFields(bed, up)}<p class="soft small gap0" data-sl-total>${dur(Z.span(bed, up, d))}</p></div>
     <div data-how="hours" class="two" ${hours ? '' : 'hidden'}>${field('Hours', 'h', m ? Math.floor(m / 60) : '', 'inputmode="decimal"')}${field('Minutes', 'm', m ? m % 60 : '', 'inputmode="numeric"')}</div>
     <div class="f"><span>How rested did you feel?</span>${radios(x.rest || '', Object.fromEntries(Object.keys(FEEL).map(k => [k, `<span aria-label="${k}, ${FEEL[k]}">${k}</span>`])), 'rest')}</div>`,
-    ok: 'Save night', extra: m || x.rest ? danger('sl-del', d) : '', check: f => !isDay(f.d) ? 'Pick a day.' : f.d > t ? 'That night has not come yet.' : f.how === 'times' ? spanBad(Z.span(f.bed, f.up)) : !typed(f) ? 'Type how long you slept.' : typed(f) > LONGEST ? 'That is more than 16 hours. Check it.' : '',
+    ok: 'Save night', extra: m || x.rest ? danger('sl-del', d) : '', check: f => !isDay(f.d) ? 'Pick a day.' : f.d > t ? 'That night has not come yet.' : f.how === 'times' ? spanBad(Z.span(f.bed, f.up, f.d)) : !typed(f) ? 'Type how long you slept.' : typed(f) > LONGEST ? 'That is more than 16 hours. Check it.' : '',
     save: f => {
-      const go = () => { if (f.d !== d && m) clear(d); put(f.d, f.how === 'times' ? { sleep: Z.span(f.bed, f.up), bed: f.bed, up: f.up } : { sleep: typed(f) }); if (f.rest) dayOf(f.d).rest = +f.rest; };
+      const go = () => { if (f.d !== d && m) clear(d); put(f.d, f.how === 'times' ? { sleep: Z.span(f.bed, f.up, f.d), bed: f.bed, up: f.up } : typed(f) === m && x.bed && x.up ? { sleep: m, bed: x.bed, up: x.up } : { sleep: typed(f) }); if (f.rest) dayOf(f.d).rest = +f.rest; };
       if (sleepOf(S, f.d)) change('Night changed', go); else commit(go);
     } });
 });
@@ -40,12 +44,12 @@ on('sl-del', b => { close(); change('Night deleted', () => clear(b.dataset.id));
 /* ---------- showing ---------- */
 const nightRow = d => { const x = peek(d), m = sleepOf(S, d); return row(`data-a="sl-edit" data-id="${d}"`, near(d), [x.bed && x.up ? `${x.bed} to ${x.up}` : '', x.rest ? `rested ${x.rest}/5` : ''].filter(Boolean).join(', '), m ? dur(m) : 'No data'); };
 function last() {
-  const t = today(), x = peek(t), m = sleepOf(S, t), goal = S.settings.sleep, u = times();
-  if (!m) return `<section><h2>Last night</h2><form data-f="sl-last" class="panel">${timeFields(u.bed, u.up)}<div class="row wrap gap1"><button class="btn main grow">Save night</button><span class="num sl-total" data-sl-total aria-live="polite">${dur(Z.span(u.bed, u.up))}</span></div></form>${link('data-a="sl-edit" data-id="' + t + '" data-how="hours"', 'Enter hours instead')}</section>`;
+  const t = today(), x = peek(t), m = sleepOf(S, t), goal = S.settings.sleep, u = draft && draft.d === t ? draft : times(), len = Z.span(u.bed, u.up, t);
+  if (!m) return `<section><h2>Last night</h2><form data-f="sl-last" class="panel"><input type="hidden" name="d" value="${t}">${timeFields(u.bed, u.up)}<div class="row wrap gap1"><button class="btn main grow">Save night</button><span class="num sl-total" data-sl-total aria-live="polite">${len ? dur(len) : 'Enter both times'}</span></div></form>${link('data-a="sl-edit" data-id="' + t + '" data-how="hours"', 'Enter hours instead')}</section>`;
   const gap = goal ? m - goal : null;
   return `<section><div class="row"><p class="soft grow">Last night</p>${link(`data-a="sl-edit" data-id="${t}"`, 'Edit')}</div><p class="hero">${dur(m)}</p>${goal ? meter(m, goal) : ''}<p class="soft gap1">${x.bed && x.up ? `Asleep at ${x.bed}, up at ${x.up}. ` : ''}${gap === null ? '' : gap >= 0 ? `Your goal of ${dur(goal)} is reached.` : `${dur(-gap)} short of your goal of ${dur(goal)}.`}</p></section>`;
 }
-const feel = () => { const r = peek(today()).rest; return section('How rested do you feel?', `<div class="sl-feel">${[1, 2, 3, 4, 5].map(n => `<button class="chip" data-a="sl-rest" data-id="${n}" aria-pressed="${r === n}" aria-label="${n}, ${FEEL[n]}">${n}</button>`).join('')}</div><p class="soft small sl-ends">${r ? `<span>${FEEL[r]}</span>` : `<span>${FEEL[1]}</span><span>${FEEL[5]}</span>`}</p>`); };
+const feel = () => { const t = today(), r = peek(t).rest; return section('How rested do you feel?', `<div class="sl-feel">${[1, 2, 3, 4, 5].map(n => `<button class="chip" data-a="sl-rest" data-id="${n}" data-d="${t}" aria-pressed="${r === n}" aria-label="${n}, ${FEEL[n]}">${n}</button>`).join('')}</div><p class="soft small sl-ends">${r ? `<span>${FEEL[r]}</span>` : `<span>${FEEL[1]}</span><span>${FEEL[5]}</span>`}</p>`); };
 function tonight() {
   const b = Z.bedtime(S, new Date(), today()); if (!b) return '';
   return section('Tonight', `<p>Be asleep by <b>${b.at}</b> for ${dur(S.settings.sleep)} of sleep.</p><p class="soft small gap0">${b.event ? `${near(b.d)} starts at ${b.from} with ${esc(b.event)}. That is up at ${b.wake}, with an hour to get ready.` : `Up at ${b.wake}, as usual.`}</p>`);

@@ -55,5 +55,13 @@ export default {
     assert.match(await page.innerText('.hero'), /8 h 10/); assert.equal(await saved(page, 'S => Object.values(S.days)[0].bed'), undefined);
     await page.click('[data-a=sl-edit]'); await page.click('dialog [data-a=sl-del]'); assert.ok(await page.isVisible('[data-f=sl-last]'));
     await page.click('[data-a=undo]'); assert.match(await page.innerText('.hero'), /8 h 10/);
+  },
+  async 'sleep: times typed for last night survive a tap on how rested it felt'({ page, url, assert }) {
+    await open(page, url, 'sleep'); await page.fill('[name=bed]', '23:15'); await page.click('[data-a=sl-rest][data-id="4"]'); assert.equal(await page.inputValue('[name=bed]'), '23:15');
+    await page.click('[data-f=sl-last] .main'); assert.deepEqual(await saved(page, 'S => Object.values(S.days).map(x => [x.bed, x.rest])'), [['23:15', 4]]);
+  },
+  async 'training: progress opened from a workout closes the sheet'({ page, url, assert }) {
+    await open(page, url); await page.click('[data-a=tr-starter]'); await page.click('[data-a=tr-start]'); await page.click('[data-a=tr-ex-more]'); await page.click('dialog [data-page=exercise]');
+    assert.equal(await page.locator('dialog[open]').count(), 0); assert.match(await main(page), /Bench press/);
   }
 };

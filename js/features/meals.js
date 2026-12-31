@@ -83,7 +83,7 @@ page('shopping', { tab: 'body', up: 'body', name: 'Shopping list', view: () => {
   const own = x => `<li class="${x.done ? 'got' : ''}">${tick('shop-own', x.id, x.done, 'In the basket: ' + x.text)}<span class="grow t1">${esc(x.text)}</span><button class="link" data-a="shop-own-del" data-id="${esc(x.id)}" aria-label="Remove ${esc(x.text)}">Remove</button></li>`;
   return `<h1>Shopping list</h1>${m.plan ? `<p class="hero gap2">${euro(l.sum)}</p><p class="foodgoal">${left < 0 ? `<span class="down">${euro(-left)} over</span> <span class="soft">` : `${euro(left)} left <span class="soft">of `}your ${budget(m.budget)} budget</span></p><p class="soft small">Lunch and dinner, ${many(m.plan.length, 'day')}, ${many(m.people, 'person', 'people')}</p>` : '<p class="soft gap1">Plan your meals and the ingredients appear here. You can add anything else yourself.</p>'}
   <div class="row wrap gap2">${any ? '<button class="btn main" data-a="shop-share">Share the list</button>' : ''}${m.plan ? '' : `<button class="btn${any ? '' : ' main'}" data-a="plan-open">Plan my meals</button>`}</div>
-  <form data-f="shop-add" class="row gap2"><input name="text" placeholder="Coffee, bin bags" aria-label="Add something else to buy" autocomplete="off" enterkeyhint="done"><button class="btn">Add</button></form>
+  <form data-f="shop-add" class="row gap2"><input name="text" data-i="shop-draft" value="${esc(ui.shopDraft || '')}" placeholder="Coffee, bin bags" aria-label="Add something else to buy" autocomplete="off" enterkeyhint="done"><button class="btn">Add</button></form>
   ${l.extra.length ? section('Your own', ul(l.extra.map(own))) : ''}
   ${F.byAisle(l.open).map(a => section(fr(a.aisle), ul(a.items.map(li)))).join('')}
   ${!any && l.got.length + l.extraGot.length ? '<p class="gap2">Everything is in the basket.</p>' : ''}
@@ -95,7 +95,9 @@ on('shop-got', b => commit(() => { const g = S.meals.got, id = b.dataset.id; if 
 on('shop-own', b => commit(() => { const x = S.meals.items.find(i => i.id === b.dataset.id); if (x) x.done = !x.done; }));
 on('shop-own-del', b => change('Removed from the list', () => { S.meals.items = S.meals.items.filter(i => i.id !== b.dataset.id); }));
 const addItems = l => { S.meals.items = (S.meals.items || []).concat(l.map(text => ({ id: uid(), text, done: false }))); };
-onForm('shop-add', v => { const text = v.text.trim().slice(0, 120); if (text) commit(() => addItems([text])); $('[data-f=shop-add] input').focus(); });
+/* Half typed when something is ticked, it is still there afterwards. */
+onInput('shop-draft', el => { ui.shopDraft = el.value; });
+onForm('shop-add', v => { ui.shopDraft = ''; const text = v.text.trim().slice(0, 120); if (text) commit(() => addItems([text])); $('[data-f=shop-add] input').focus(); });
 const setHome = (id, on) => { const h = (S.meals.home || []).filter(x => x !== id); S.meals.home = on ? h.concat(id) : h; };
 on('shop-item', b => {
   const id = b.dataset.id, x = M.shopping(F.fullPlan(S), S.meals.people).find(i => i.id === id); if (!x) return;
@@ -171,7 +173,7 @@ on('own-edit', b => {
   const read = v => M.clean({ name: v.name, veg: !!v.veg, items: $$('.recipeitem', sheet).map(x => [$('select', x).value, pos($('input', x).value)]), steps: v.steps.split('\n').map(s => s.trim()).filter(Boolean) });
   let ready = null;
   open({ title: r ? 'Edit recipe' : 'New recipe', html: `${field('Name', 'name', r && r.name, 'autocomplete="off"')}<div class="f"><span>Ingredients for one person</span><div id="recipeitems">${(r ? r.items : [[], [], []]).map(x => itemRow(x[0], x[1])).join('')}</div><button type="button" class="link" data-a="own-item">Add an ingredient</button></div>${area('Method, one step per line', 'steps', r ? r.steps.join('\n') : '', 'rows="5"')}${check('Vegetarian', 'veg', r && r.veg)}`, ok: 'Save recipe', extra: r ? danger('own-del', id) : '',
-    check: v => { const half = $$('.recipeitem', sheet).some(x => !$('select', x).value !== !$('input', x).value.trim()); ready = read(v); return !v.name.trim() ? 'Give the recipe a name.' : half ? 'Each ingredient needs its weight in grams.' : ready ? '' : 'Add at least one ingredient with its weight, up to 2,000 g.'; },
+    check: v => { const half = $$('.recipeitem', sheet).some(x => !$('select', x).value !== !$('input', x).value.trim()); ready = read(v); return !v.name.trim() ? 'Give the recipe a name.' : half ? 'Each ingredient needs its weight in grams.' : $$('.recipeitem', sheet).some(x => { const q = $('input', x).value.trim(); return q && !(pos(q) > 0 && pos(q) <= 2000); }) ? 'Weights go up to 2,000 g, in numbers.' : v.steps.split('\n').filter(s => s.trim()).length > 20 ? 'A recipe holds up to 20 steps. Join a few lines.' : ready ? '' : 'Add at least one ingredient with its weight, up to 2,000 g.'; },
     save: () => change(r ? 'Recipe changed' : 'Recipe saved', () => { const x = r && S.meals.extra.find(y => y.id === id); if (x) Object.assign(x, ready); else S.meals.extra.push({ id: 'custom_' + uid(), origin: 'custom', ...ready }); }) });
 });
 on('own-item', () => $('#recipeitems').insertAdjacentHTML('beforeend', itemRow()));
@@ -209,7 +211,7 @@ on('cook-end', () => { const { r, scale } = shownRecipe(); toMeals(); if (!hasEa
 
 /* Timers live in the saved data, so they survive the phone closing Desk. */
 let sound = null; const rung = new Set();
-const ready = () => { try { sound = sound || new (window.AudioContext || window.webkitAudioContext)(); if (sound.state === 'suspended') sound.resume(); } catch (e) { sound = null; } };
+const ready = () => { try { sound = sound || new (window.AudioContext || window.webkitAudioContext)(); /* a call or the lock screen leaves an iPhone on 'interrupted' */ if (sound.state !== 'running') sound.resume(); } catch (e) { sound = null; } };
 function ring() {
   if (!sound) return;
   try { for (let i = 0; i < 6; i++) { const o = sound.createOscillator(), g = sound.createGain(), t = sound.currentTime + i * .4; o.frequency.value = 880; g.gain.setValueAtTime(.3, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g).connect(sound.destination); o.start(t); o.stop(t + .3); } } catch (e) { /* silent phones still show the line */ }
@@ -225,7 +227,10 @@ const timerSheet = () => { const now = Date.now(); open({ title: 'Timers', html:
 function pulse() {
   const now = Date.now(), l = F.liveTimers(S, now), t = l[0];
   for (const x of l) if (x.end <= now && !rung.has(x.id + x.end)) { rung.add(x.id + x.end); if (now - x.end < 6e4) ring(); }
-  dock('cook', t ? `<button class="cookline" data-a="timer-open" data-id="${esc(t.id)}" aria-label="Cooking timer, ${esc(t.name)}, step ${t.step}">${timeLeft(t, now)}<span class="cut">${l.length > 1 ? `and ${l.length - 1} more` : `step ${t.step}`}</span></button>${t.end <= now ? `<button data-a="timer-more" data-id="${esc(t.id)}">+1 min</button>` : ''}<button data-a="timer-stop" data-id="${esc(t.id)}">Stop</button>` : null);
+/* Drawn again only when a timer comes, goes or ends. A button replaced every second loses taps. */
+  const drawn = t ? [t.id, t.step, t.end <= now, l.length].join() : null, el = $('[data-dock="cook"]');
+  if (!t || !el || el.dataset.drawn !== drawn) { const x = dock('cook', t ? `<button class="cookline" data-a="timer-open" data-id="${esc(t.id)}" aria-label="Cooking timer, ${esc(t.name)}, step ${t.step}"><span data-left></span><span class="cut">${l.length > 1 ? `and ${l.length - 1} more` : `step ${t.step}`}</span></button>${t.end <= now ? `<button data-a="timer-more" data-id="${esc(t.id)}">+1 min</button>` : ''}<button data-a="timer-stop" data-id="${esc(t.id)}">Stop</button>` : null); if (x) x.dataset.drawn = drawn; }
+  if (t) $('[data-dock="cook"] [data-left]').textContent = timeLeft(t, now);
   for (const e of $$('[data-timer]', sheet)) { const x = l.find(y => y.id === e.dataset.timer); if (x) e.textContent = timeLeft(x, now); }
   keepAwake();
 }

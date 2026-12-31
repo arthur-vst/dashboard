@@ -28,7 +28,15 @@ export const exLine = x => `${x.name} ${x.sets}x${x.reps}${x.kg ? ' ' + x.kg + '
 export const planned = x => `${many(x.sets, 'set')} of ${x.reps}${x.kg ? ', ' + kgText(x.kg) : ''}`;
 /* "62,5x8 60x8" or, for body weight, "12 12 10". */
 export const setsLine = sets => sets.map(s => s.kg ? `${s.kg}x${s.reps}` : s.reps).join('  ');
-export const readSets = text => [...String(text).matchAll(/(?:(\d+(?:[.,]\d+)?)\s*(?:kg)?\s*[x×*]\s*)?(\d+)/gi)].map(m => ({ kg: m[1] ? parseNum(m[1]) || null : null, reps: +m[2] })).filter(s => s.reps > 0);
+/* "60 kg x 8, 8, 7" is also read, as Desk itself writes it: after a comma, a lone number keeps the weight before it. */
+export function readSets(text) {
+  text = String(text); let kg = null, end = 0; const out = [];
+  for (const m of text.matchAll(/(?:(\d+(?:[.,]\d+)?)\s*(?:kg)?\s*[x×*]\s*)?(\d+)/gi)) {
+    kg = m[1] ? parseNum(m[1]) || null : /^\s*,\s*$/.test(text.slice(end, m.index)) ? kg : null; end = m.index + m[0].length;
+    if (+m[2] > 0) out.push({ kg, reps: +m[2] });
+  }
+  return out;
+}
 
 /* ---------- looking back ---------- */
 export const inOrder = S => S.sessions.slice().sort((a, b) => b.s - a.s);

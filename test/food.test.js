@@ -97,3 +97,10 @@ test('timers count down from the clock and old ones go away', () => {
   assert.deepEqual([F.clock(61e3), F.clock(-5), F.clock(3661e3), F.clock(500)], ['1:01', '0:00', '1:01:01', '0:01']);
 });
 test('first days', () => { assert.deepEqual(['today', 'tomorrow', 'monday'].map(x => F.firstDay(x, T)), [T, '2026-12-31', '2027-01-04']); assert.equal(F.firstDay('monday', '2027-01-04'), '2027-01-11'); });
+test('a space inside a thousand is read when a unit follows or nothing else does', () => {
+  assert.deepEqual(['pizza 1 200 kcal', '1 200', 'riz 1 000 g', '2 oeufs 180'].map(F.readFood).map(x => [x.name, x.g, x.kcal, x.n]), [['Pizza', null, 1200, null], ['', null, 1200, null], ['Riz', 1000, null, null], ['2 oeufs', null, 180, null]]);
+});
+test('planning again works when nearly every vegetarian recipe is kept', () => {
+  const s = blank(); s.meals.veg = true; F.planAgain(s, T); for (const d of s.meals.plan) for (const k of M.SLOTS) d[k].lock = true;
+  const was = s.meals.plan.map(d => [d.lunch.id, d.dinner.id]); F.planAgain(s, T); assert.deepEqual(s.meals.plan.map(d => [d.lunch.id, d.dinner.id]), was);
+});

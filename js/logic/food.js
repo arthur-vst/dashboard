@@ -56,8 +56,11 @@ export const usual = (S, today, n = 6) => eatenBefore(S, today, 30).filter(f => 
 export function readFood(q) {
   let name = ' ' + q.trim().replace(/\s+/g, ' ') + ' ', g = null, kcal = null, n = null;
   const take = (re, fn) => { const m = name.match(re); if (m) { fn(pos(m[1])); name = name.replace(m[0], ' '); return true; } return false; };
-  take(/\s(\d+(?:[.,]\d+)?)\s?(?:g|gr|grammes?)(?=\s)/i, v => { g = v; });
-  take(/\s(\d+(?:[.,]\d+)?)\s?k?cals?(?=\s)/i, v => { kcal = v; });
+  /* "1 200" is one number when a unit follows or when it stands alone. */
+  const N = '\\s([1-9]\\d? \\d{3}|\\d+(?:[.,]\\d+)?)';
+  take(new RegExp(N + '\\s?(?:g|gr|grammes?)(?=\\s)', 'i'), v => { g = v; });
+  take(new RegExp(N + '\\s?k?cals?(?=\\s)', 'i'), v => { kcal = v; });
+  if (g === null && kcal === null) take(/^\s([1-9]\d? \d{3})\s$/, v => { kcal = v; });
   if (g === null && kcal === null) take(/\s(\d+(?:[.,]\d+)?)(?=\s*$)/, v => { if (v < 20) n = v; else kcal = v; }) || take(/^\s(\d+(?:[.,]\d+)?)(?=\s)/, v => { if (v < 20) n = v; else kcal = v; });
   name = name.trim();
   if (!name && n !== null) { kcal = n; n = null; }
@@ -121,7 +124,9 @@ export function keptMeals(S, start) {
 /* Plans again with the settings in S.meals. Kept meals stay, and the meal beside each is chosen to fit it. */
 export function planAgain(S, start) {
   const m = S.meals, t = targetsOf(S), kept = keptMeals(S, start), ids = new Set(kept.map(k => k.recipe.id));
-  const p = M.pickPlan(pool(S).filter(r => !ids.has(r.id)), t.lunch, t.dinner, m.budget, m.people, m.days, m.ratings);
+  /* With most recipes kept, too few others are left to plan with, so all of them are used again. */
+  const others = pool(S).filter(r => !ids.has(r.id));
+  const p = M.pickPlan(others.length > 1 ? others : pool(S), t.lunch, t.dinner, m.budget, m.people, m.days, m.ratings);
   for (const k of kept) p[k.at][k.s] = { recipe: k.recipe, scale: k.scale };
   for (const i of new Set(kept.map(k => k.at))) {
     const l = kept.filter(k => k.at === i); if (l.length > 1) continue;

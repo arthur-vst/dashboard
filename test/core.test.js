@@ -104,3 +104,16 @@ test('damaged or foreign files are refused or repaired, never half-loaded', () =
   const s = shape({ v: 2, tasks: [null, { id: 1 }, { id: 'a', text: 'ok', date: 'soon' }], days: { nope: {}, [T]: 5 }, focus: 3, goals: [{ id: 'g', title: 'G' }], people: 'x', meals: null });
   assert.equal(s.tasks.length, 1); assert.equal(s.tasks[0].date, null); assert.deepEqual(s.days, {}); assert.deepEqual(s.focus, { active: null, log: [] }); assert.deepEqual(s.goals[0].log, []); assert.deepEqual(s.people, []);
 });
+test('the first Desk: sleep keeps its times, and what Health did not say stays unknown', () => {
+  const s = shape({ v: 1, days: { [T]: { health: { protein: 80, sleep: { total: 430, from: +new Date(2026, 11, 29, 23, 10), to: +new Date(2026, 11, 30, 7, 2) } } } } }), x = s.days[T];
+  assert.deepEqual([x.sleep, x.bed, x.up], [430, '23:10', '07:02']); assert.deepEqual([x.food[0].kcal, x.food[0].protein, x.food[0].fat], [null, 80, null]);
+});
+test('words where numbers belong never get through', () => {
+  const x = '<img src=q>', s = shape({ v: 2, days: { [T]: { food: [{ id: 1, name: 'a', kcal: x, protein: '5' }], water: '750', sleep: x, rest: x, bed: x, journal: 'kept' } }, weights: [{ d: T, kg: '72.5' }, { d: '2026-12-29', kg: [9] }],
+    plans: [{ id: 'p', name: 'P', ex: [{ name: 'B', sets: x, reps: x, kg: x }] }], sessions: [{ id: 's', name: 'P', s: 5, e: 9, mins: x, sets: [{ name: 'B', kg: x, reps: x }] }], settings: { kcal: x, water: x, rest: x }, active: { name: x },
+    meals: { people: x, budget: x, got: null, ratings: null, home: x, timers: x, items: [1, { id: 'a', text: 't' }] } });
+  assert.ok(!JSON.stringify({ ...s, active: null }).includes('<img')); assert.equal(s.active, null);
+  assert.deepEqual(s.days[T], { food: [{ id: '1', name: 'a', kcal: null, protein: 5 }], water: 750, journal: 'kept' }); assert.deepEqual(s.weights, [{ d: T, kg: 72.5 }]);
+  assert.deepEqual([s.settings.kcal, s.settings.water, s.meals.people, s.meals.budget, s.meals.items.length], [null, 2000, 1, 45, 1]);
+  const live = { name: 'P', s: 5, note: 'n', ex: [{ name: 'B', goal: 8, sets: [{ kg: null, reps: 8, done: true, at: 6, best: 'b' }] }], cur: [0, 0], rest: { e: 9, n: 90 } }; assert.deepEqual(shape({ v: 2, active: live }).active, live);
+});
