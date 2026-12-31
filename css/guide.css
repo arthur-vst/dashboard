@@ -2,7 +2,7 @@
 .guide{padding-bottom:60px}
 .guide h1{margin:6px 0 14px}
 .guide ol{padding-left:28px}.guide li{margin:14px 0;padding-left:4px}
-.guide li p{margin:8px 0}
+.guide h2{margin:40px 0 8px}.guide p{margin:8px 0}.guide li::marker{font-weight:500}
 .guide a:not(.link):not(.btn){color:inherit;text-underline-offset:3px}
 .guide details{border-top:1px solid var(--line)}.guide details>summary{min-height:52px;color:var(--ink);justify-content:space-between}
 .guide details p{color:var(--soft);padding-bottom:14px;margin:0}

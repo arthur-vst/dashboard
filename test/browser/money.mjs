@@ -19,7 +19,7 @@ export default {
     await page.click('[data-a=money-all]'); await ok(page); assert.match(await page.innerText('#toast'), /Nothing changed/);
     await page.click('[data-page=account]:has-text("BoursoBank")');
     await page.click('[data-d=past]'); await page.fill('[name=v]', '900,25'); await page.fill('[name=d]', await later(page, -20)); await ok(page);
-    assert.match(await page.innerText('#view'), /Up €99.75 \(11.1 %\)/);
+    assert.match(await page.innerText('#view'), /Up €99.75 \(11.1%\)/);
     await page.click(`[data-a=money-balance][data-d="${await later(page, -20)}"]`); await page.fill('[name=v]', '1100'); await ok(page);
     assert.match(await page.innerText('#view'), /Down €100/);
     await page.click(`[data-a=money-balance][data-d="${await today(page)}"]`); await page.check('[name=below]'); await ok(page);
@@ -45,7 +45,7 @@ export default {
     await page.fill('[name=price]', '13,49'); await page.fill('[name=next]', '2024-01-31'); await ok(page);
     assert.match(await page.innerText('#view'), /€13.49 a month, €161.88 a year/);
     const on = () => page.evaluate(async () => { const u = await import('/js/core/ui.js'), t = await import('/js/core/util.js'), out = []; for (let i = 0; i < 31; i++) out.push(...u.extrasOn(t.addDays(t.today(), i)).filter(x => x.kind === 'payment')); return out; });
-    assert.deepEqual((await on()).map(x => x.title), ['Netflix, €13.49']);
+    assert.deepEqual((await on()).map(x => x.title), ['Payment: Netflix, €13.49']);
     await page.click('[data-a=money-sub][data-id]'); await page.fill('[name=price]', '14'); await ok(page);
     assert.deepEqual((s => [s.next, s.price])((await saved(page)).subs[0]), ['2024-01-31', 14]);
     await page.click('[data-a=money-hide]'); assert.deepEqual((await on()).map(x => x.title), ['Netflix']); await page.click('[data-a=money-hide]');
@@ -86,6 +86,6 @@ export default {
     await visit(page, url); await page.click('[data-a=money-bill]'); await ok(page); assert.match(await page.innerText('#sherr'), /amount/);
     await page.fill('[name=amount]', '100'); await page.click('[aria-label="One person more"]'); assert.match(await page.innerText('#mny-out'), /2 × €33.33, 1 × €33.34/);
     await page.click('#sheet [data-v=own]'); await page.fill('[name=n0]', 'Léa'); await page.fill('[name=s0]', '40,5'); await page.click('#sheet [data-v="10"]');
-    await ok(page); assert.equal(await page.evaluate(() => window.shared), '€110.00 with 10 % tip for 3\nLéa: €44.55\nPerson 2: €32.73\nPerson 3: €32.72');
+    await ok(page); assert.equal(await page.evaluate(() => window.shared), '€110.00 with 10% tip for 3\nLéa: €44.55\nPerson 2: €32.73\nPerson 3: €32.72');
   }
 };

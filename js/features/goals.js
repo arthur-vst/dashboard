@@ -222,12 +222,12 @@ hubRow(20, () => {
 finder('Goals', q => S.goals.filter(g => plain([g.title, g.why, ...g.steps.map(s => s.text)].join(' ')).includes(q)).map(g => ({ title: esc(g.title), sub: esc(G.progress(S, g, today()).text), go: `data-a="go" data-page="goal" data-id="${esc(g.id)}"` })));
 sample((st, { T, D, at, rnd }) => {
   const y = +T.slice(0, 4), by = (T.slice(5) > '10-31' ? y + 1 : y) + '-12-31', made = D(-150), base = { why: '', cat: 'perso', by, made, unit: '', from: 0, target: null, log: [], steps: [], habit: null, done: null };
-  const books = [138, 117, 101, 76, 58, 39, 21, 6].map(i => ({ d: D(-i), v: 1 })), weight = []; let kg = 82;
-  for (let i = 148; i > 0; i -= rnd(5, 9)) { kg -= rnd(-3, 7) / 10; weight.push({ d: D(-i), v: Math.round(kg * 10) / 10 }); }
+  const books = [138, 117, 101, 76, 58, 39, 21, 6].map(i => ({ d: D(-i), v: 1 })), weight = []; let kg = 77;
+  for (let i = 148; i > 0; i -= rnd(5, 9)) { kg -= rnd(-3, 6) / 10; weight.push({ d: D(-i), v: Math.round(kg * 10) / 10 }); }
   const s = (id, text, ago) => ({ id, text, done: ago ? at(D(-ago), 18) : null });
   st.goals = [
     { ...base, id: 'g-read', title: 'Read 24 books', kind: 'number', unit: 'books', target: 24, how: 'add', why: 'Evenings feel longer with a book than with a phone.', log: books },
-    { ...base, id: 'g-weight', title: 'Get to 75 kg', kind: 'number', unit: 'kg', from: 82, target: 75, how: 'value', log: weight },
+    { ...base, id: 'g-weight', title: 'Get to 72 kg', kind: 'number', unit: 'kg', from: 77, target: 72, how: 'value', log: weight },
     { ...base, id: 'g-film', title: 'Finish the short film', cat: 'travail', kind: 'steps', by: D(45), why: 'Something of my own, start to finish.', steps: [s('f1', 'Write one page', 120), s('f2', 'Build the clay set', 64), s('f3', 'Film the night scene'), s('f4', 'Record the sound'), s('f5', 'Edit and share it')] },
     { ...base, id: 'g-stretch', title: 'Stretch most days', kind: 'habit', habit: 'h-stretch', target: 75 }
   ];

@@ -45,7 +45,7 @@ for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { slid
 /* The large number, its change and the line, for everything together or one account. */
 function headline(id, accounts, name) {
   const now = L.sum(accounts, today()), range = ui.mnyRange || '1Y', r = L.period(accounts, today(), range), any = L.period(accounts, today(), 'All').points.length > 1;
-  const change = r.change === null || S.settings.hide ? '' : `<p class="mny-change">${r.change ? `<span class="${tone(r.change)}">${r.change < 0 ? 'Down' : 'Up'} ${big(Math.abs(r.change))}${r.pct !== null ? ` (${num(Math.abs(r.pct), 1)} %)` : ''}</span>` : 'No change'} <span class="soft">since ${short(r.from)}</span></p>`;
+  const change = r.change === null || S.settings.hide ? '' : `<p class="mny-change">${r.change ? `<span class="${tone(r.change)}">${r.change < 0 ? 'Down' : 'Up'} ${big(Math.abs(r.change))}${r.pct !== null ? ` (${num(Math.abs(r.pct), 1)}%)` : ''}</span>` : 'No change'} <span class="soft">since ${short(r.from)}</span></p>`;
   const late = !change || !r.late.length ? '' : `<p class="soft small mny-note">${r.late.length === 1 ? `${esc(r.late[0].name)} counts from its first balance, on ${date(r.late[0].d)}.` : `${r.late.length} accounts count from their first balance, entered later.`}</p>`;
   return `<p class="hero mny-hero">${now === null ? 'No balance yet' : show(now)}</p>${change}${late}${any && !S.settings.hide ? `<div class="gap2">${r.points.length > 1 ? chart(id, r, name) : `<p class="soft">No new balance in this period. The last one is from ${date(r.from)}.</p>`}${seg('money-range', { '1M': '1M', '3M': '3M', '1Y': '1Y', All: 'All' }, range)}${r.points.length > 1 ? table(id, r.points) : ''}</div>` : ''}`;
 }
@@ -64,7 +64,7 @@ page('money', { tab: 'life', up: 'life', name: 'Money', view: () => {
 function accountLists() {
   const t = today(), groups = [['Cash', S.accounts.filter(a => !L.isInvest(a))], ['Investments', S.accounts.filter(L.isInvest)]].filter(g => g[1].length).map(([n, l]) => ({ n, l, v: L.sum(l, t) }));
   const split = groups.length === 2 && groups.every(g => g.v > 0), share = split ? clamp(Math.round(groups[0].v / (groups[0].v + groups[1].v) * 100), 1, 99) : 0;
-  const bar = split ? `<section><h2>Cash and investments</h2><div class="mny-split" role="img" aria-label="Cash ${share} %, investments ${100 - share} %"><i style="width:${share}%"></i><i></i></div><p class="mny-key" aria-hidden="true"><span>Cash ${share} %</span><span class="soft">Investments ${100 - share} %</span></p></section>` : '';
+  const bar = split ? `<section><h2>Cash and investments</h2><div class="mny-split" role="img" aria-label="Cash ${share}%, investments ${100 - share}%"><i style="width:${share}%"></i><i></i></div><p class="mny-key" aria-hidden="true"><span>Cash ${share}%</span><span class="soft">Investments ${100 - share}%</span></p></section>` : '';
   const moved = !S.settings.hide && S.accounts.some(a => (L.lastChange(a, t) || {}).v);
   return bar + groups.map(g => section(g.n, ul(g.l.map(a => {
     const h = a.hist[a.hist.length - 1], c = L.lastChange(a, t);
@@ -163,7 +163,7 @@ on('money-sub', b => {
 });
 on('money-sub-off', b => { const id = b.dataset.id, off = byId('subs', id).off; close(); change(off ? 'Subscription resumed' : 'Subscription paused', () => { const s = byId('subs', id); if (off) delete s.off; else s.off = true; }); });
 on('money-sub-del', b => { close(); change('Subscription deleted', () => { S.subs = S.subs.filter(s => s.id !== b.dataset.id); }); });
-dayExtra(d => S.subs.filter(s => L.nextPayment(s, d) === d).map(s => ({ kind: 'payment', title: s.name + (s.price && !S.settings.hide ? ', ' + euro(s.price) : ''), cat: CAT[s.cat] ? s.cat : 'perso', go: 'data-a="go" data-page="money"' })));
+dayExtra(d => S.subs.filter(s => L.nextPayment(s, d) === d).map(s => ({ kind: 'payment', title: 'Payment: ' + s.name + (s.price && !S.settings.hide ? ', ' + euro(s.price) : ''), cat: CAT[s.cat] ? s.cat : 'perso', go: 'data-a="go" data-page="money"' })));
 
 /* ---------- savings goals ---------- */
 function potText(p) {
@@ -220,7 +220,7 @@ on('money-bill', () => {
   bill = { people: 2, own: false, rows: [] };
   open({ title: 'Split a bill', ok: 'Share', html: `<div data-i="money-bill">${field('Amount, in euros', 'amount', '', 'inputmode="decimal" autocomplete="off" autofocus')}
     <div class="f mny-people"><span>People</span><div class="row"><button type="button" class="chip" data-a="money-bill-people" data-v="-1" aria-label="One person less">−</button><output id="mny-n">2</output><button type="button" class="chip" data-a="money-bill-people" data-v="1" aria-label="One person more">+</button></div></div>
-    <div class="f"><span>Tip</span>${radios('0', { 0: 'None', 5: '5 %', 10: '10 %', 15: '15 %' }, 'tip')}</div><div class="f"><span>Shares</span>${radios('equal', { equal: 'Equal', own: 'Different' }, 'shares')}</div><div id="mny-rows"></div></div><p id="mny-out" class="gap2" role="status"></p>`,
+    <div class="f"><span>Tip</span>${radios('0', { 0: 'None', 5: '5%', 10: '10%', 15: '15%' }, 'tip')}</div><div class="f"><span>Shares</span>${radios('equal', { equal: 'Equal', own: 'Different' }, 'shares')}</div><div id="mny-rows"></div></div><p id="mny-out" class="gap2" role="status"></p>`,
     check: () => { const r = split(); return r.text ? '' : r.why; }, save: () => share('Bill', billText) });
   billDraw();
 });
@@ -235,7 +235,7 @@ function split() {
   if (bad >= 0) return { why: `The share of ${person(bad)} is not a number.` };
   const r = L.splitBill(a, tip, own);
   if (r.why) return { why: r.why === 'over' ? `The shares are ${euro(r.by)} more than the bill.` : `${euro(r.by)} is not shared yet. Leave one share empty for the rest.` };
-  const head = `${euro(r.total)}${tip ? ` with ${tip} % tip` : ''} for ${bill.people}`;
+  const head = `${euro(r.total)}${tip ? ` with ${tip}% tip` : ''} for ${bill.people}`;
   if (bill.own) { const l = r.shares.map((v, i) => [person(i), euro(v)]); return { text: `${head}\n${l.map(x => x.join(': ')).join('\n')}`, html: `<span class="soft">${head}</span>${l.map(x => `<span class="row mny-share"><span class="grow">${esc(x[0])}</span><b>${x[1]}</b></span>`).join('')}` }; }
   const lo = Math.min(...r.shares), more = r.shares.filter(v => v > lo), each = more.length ? `${bill.people - more.length} × ${euro(lo)}, ${more.length} × ${euro(more[0])}` : `${euro(lo)} each`;
   return { text: `${head}: ${each}`, html: `<span class="num">${each}</span><span class="soft">${head}</span>` };
