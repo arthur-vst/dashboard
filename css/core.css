@@ -22,7 +22,7 @@ button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulati
 .btn.danger{color:var(--down)}
 .btn:active{opacity:.6}
 .btn:focus-visible,.chip:focus-visible{border-radius:22px}
-.link{min-height:44px;color:var(--soft);font-size:16px;font-weight:400;text-decoration:none}
+.link{min-height:44px;min-width:44px;color:var(--soft);font-size:16px;font-weight:400;text-decoration:none}
 p .link,a.link{text-decoration:underline;text-underline-offset:3px}
 .icon{width:44px;height:44px;display:grid;place-items:center;border-radius:22px;background:var(--fill)}
 .icon svg,nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -93,7 +93,7 @@ nav [aria-current]{color:var(--ink);font-weight:500}
 dialog{width:100%;max-width:560px;max-height:92dvh;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;background:var(--sheet);color:var(--ink);padding:20px 20px calc(24px + env(safe-area-inset-bottom));overflow:auto}
 dialog::backdrop{background:var(--shade)}
 dialog .f{display:block;margin-top:18px}dialog .f>span{display:block;margin-bottom:6px;font-weight:400;font-size:15px;color:var(--soft)}
-dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+dialog .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .foot{display:flex;gap:10px;margin-top:26px}.foot .btn{min-height:50px;border-radius:25px}.foot .main{flex:1}
 .check{display:flex;align-items:center;gap:12px;min-height:44px;margin-top:14px}.check input{width:24px;height:24px;accent-color:var(--ink)}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(var(--nav) + 14px);margin:auto;max-width:460px;background:var(--ink);color:var(--on);border-radius:18px;padding:6px 8px 6px 18px;min-height:52px;display:flex;align-items:center;gap:8px;z-index:9;opacity:0;visibility:hidden;transition:opacity .15s}
@@ -110,11 +110,15 @@ dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 /* a scrolling row that reaches the screen edges */
 .strip{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:2px 20px;scrollbar-width:none;scroll-snap-type:x proximity}.strip::-webkit-scrollbar{display:none}.strip>*{flex:none;scroll-snap-align:start;scroll-margin:20px}
 
-/* guide */
-.guide ol{padding-left:26px}.guide li{margin:12px 0;padding-left:4px}.guide li::marker{font-weight:500}
-.guide h2{margin-top:40px;margin-bottom:8px}.guide p{margin:8px 0}.guide .list{padding:0}.guide .list li{margin:0}
-.copy{display:flex;gap:10px;align-items:center;background:var(--fill);border-radius:16px;padding:8px 8px 8px 16px;margin:8px 0}.copy .btn{background:var(--ink);color:var(--on)}.copy code{flex:1;min-width:0;font:500 16px/1.4 inherit;font-family:inherit;overflow-wrap:anywhere}
-.var{background:var(--fill2);border-radius:7px;padding:2px 8px;font-weight:500;white-space:nowrap}
+/* long names never push anything off the screen */
+.head>h1,.head>h2{min-width:0;overflow-wrap:anywhere}
+dialog .f>span,#toast span{min-width:0;overflow-wrap:anywhere}
+main:focus-visible{outline:0}
+/* room for what floats above the tab bar */
+body:has(#dock>*) main{padding-bottom:calc(var(--nav) + 90px)}body:has(#dock>:nth-child(2)) main{padding-bottom:calc(var(--nav) + 152px)}
+body:has(#dock>*) #toast{bottom:calc(var(--nav) + 74px)}body:has(#dock>:nth-child(2)) #toast{bottom:calc(var(--nav) + 134px)}
+dialog #toast{bottom:calc(20px + env(safe-area-inset-bottom))!important}
+
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:374px){.seg{gap:2px}.seg button{padding:0 11px;font-size:14px}}
 @media(max-width:350px){.figs{grid-template-columns:1fr 1fr}}

@@ -31,7 +31,7 @@
 
 /* reading exercises back */
 .tr-read{list-style:none;padding:0;margin-top:8px}.tr-read li{display:flex;flex-wrap:wrap;gap:0 12px;justify-content:space-between;padding:7px 0;font-size:15px}.tr-read li+li{border-top:1px solid var(--line)}.tr-read .grow{overflow-wrap:anywhere}
-dialog .head h2,dialog .f>span,.tr-chip{overflow-wrap:anywhere;min-width:0}
+.tr-chip{overflow-wrap:anywhere;min-width:0}
 .tr-chip{max-width:100%;padding-block:8px;text-align:left}
 
 /* plates */
@@ -59,4 +59,3 @@ dialog .sl-times{margin-top:18px}
 .sl-all{border-top:1px solid var(--line)}
 [data-how][hidden]{display:none}
 /* room to scroll the last lines of any page clear of the floating lines */
-body:has(#dock>*) main{padding-bottom:calc(var(--nav) + 90px)}body:has(#dock>:nth-child(2)) main{padding-bottom:calc(var(--nav) + 152px)}

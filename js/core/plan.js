@@ -1,5 +1,5 @@
 /* What a day holds, what is free, and what fits. Pure. */
-import { addDays, day, iso, hm, toMin, toTime, daysBetween } from './util.js';
+import { addDays, day, iso, hm, toMin, toTime } from './util.js';
 import { eventsOn, allDay, guessCat, nextDate } from './parse.js';
 
 export const catOf = (S, ev) => S.calMap[ev.cal] || guessCat(ev.cal);
@@ -86,14 +86,8 @@ export function holiday(d) {
   return FIXED[d.slice(5)] || moving[y][d] || null;
 }
 
-/* ---------- habits and money ---------- */
+/* ---------- habits, money and birthdays ---------- */
 export const habitDue = (h, d) => !h.days || !h.days.length || h.days.includes(day(d).getDay());
-export function streak(h, today) {
-  let n = 0, d = today;
-  if (!h.log[d]) d = addDays(d, -1);
-  for (let i = 0; i < 1000; i++, d = addDays(d, -1)) { if (h.log[d]) n++; else if (habitDue(h, d)) break; }
-  return n;
-}
 export function total(accounts, d, kind) {
   let sum = 0, any = false;
   for (const a of accounts) {
@@ -109,4 +103,3 @@ export function nextYearly(md, today) {
   const on = y => { const last = new Date(y, +md.slice(0, 2), 0).getDate(); return `${y}-${md.slice(0, 3)}${String(Math.min(+md.slice(3), last)).padStart(2, '0')}`; };
   const y = +today.slice(0, 4), d = on(y); return d >= today ? d : on(y + 1);
 }
-export { daysBetween };

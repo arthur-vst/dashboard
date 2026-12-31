@@ -19,4 +19,3 @@
 [data-a=money-banks]{white-space:normal;max-width:100%;padding-block:6px}
 .mny-pot .row{flex-wrap:wrap;gap:2px 10px}.mny-pot .row .t1{flex:1 1 40%}
 /* a long name without spaces as the title of a sheet */
-dialog:has([data-a^=money-]) h2{min-width:0;overflow-wrap:anywhere}

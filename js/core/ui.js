@@ -63,12 +63,12 @@ export function render(top) {
 export const commit = fn => { fn(); save(); render(); };
 /* change('Note deleted', () => …): the same, with a message and an Undo button. Use it for anything that removes or finishes something. */
 export function change(msg, fn) { const before = JSON.stringify(S); fn(); save(); render(); toast(msg, () => { replace(JSON.parse(before)); save(); render(); }); }
-let timer, undo;
+let timer, undo; const bubble = $('#toast');
 export function toast(msg, takeBack) {
-  undo = takeBack; const t = $('#toast'); t.innerHTML = `<span>${esc(msg)}</span>${takeBack ? '<button data-a="undo">Undo</button>' : ''}`; t.classList.add('on');
+  undo = takeBack; const t = bubble; (sheet.open ? sheet : document.body).append(t); /* a sheet hides everything outside it */ t.innerHTML = `<span>${esc(msg)}</span>${takeBack ? '<button data-a="undo">Undo</button>' : ''}`; t.classList.add('on');
   clearTimeout(timer); timer = setTimeout(() => t.classList.remove('on'), takeBack ? 6000 : 4500);
 }
-on('undo', () => { const u = undo; undo = null; $('#toast').classList.remove('on'); if (u) u(); });
+on('undo', () => { const u = undo; undo = null; bubble.classList.remove('on'); if (u) u(); });
 
 /* ---------- sheets ---------- */
 export const sheet = $('#sheet'); let now = null, opener = null;
@@ -76,7 +76,7 @@ export const sheet = $('#sheet'); let now = null, opener = null;
    Values come from the fields' names. Without `ok` it only shows something. */
 export function open(o) {
   if (!sheet.open) opener = document.activeElement;
-  now = o;
+  now = o; document.body.append(bubble);
   sheet.innerHTML = `<form data-f="sheet"><div class="head"><h2>${esc(o.title)}</h2><button type="button" class="link" data-a="close">${o.ok ? 'Cancel' : 'Close'}</button></div>${o.html}<p id="sherr" class="down small" role="alert"></p>${o.ok || o.extra ? `<div class="foot">${o.extra || ''}${o.ok ? `<button class="btn main">${esc(o.ok)}</button>` : ''}</div>` : ''}</form>`;
   sheet.setAttribute('aria-label', o.title);
   if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0;
@@ -84,7 +84,7 @@ export function open(o) {
 export const close = () => sheet.close();
 on('close', close);
 sheet.addEventListener('click', e => { if (e.target === sheet) close(); });
-sheet.addEventListener('close', () => { const o = now; now = null; if (o && o.closed) o.closed(); if (opener && opener.isConnected) opener.focus({ preventScroll: true }); });
+sheet.addEventListener('close', () => { if (sheet.open) return; /* another one opened meanwhile */ document.body.append(bubble); const o = now; now = null; if (o && o.closed) o.closed(); if (opener && opener.isConnected) opener.focus({ preventScroll: true }); });
 onForm('sheet', v => {
   const o = now, bad = o && o.check && o.check(v);
   if (bad) { $('#sherr').textContent = bad; $('#sherr').scrollIntoView({ block: 'nearest' }); return; }
@@ -116,15 +116,15 @@ const ICON = {
   search: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>', play: '<path d="M8 5l11 7-11 7z"/>', pause: '<path d="M8 5v14M16 5v14"/>', plus: '<path d="M12 5v14M5 12h14"/>', left: '<path d="M15 5l-7 7 7 7"/>', right: '<path d="M9 5l7 7-7 7"/>', share: '<path d="M12 15V4M8 7.5L12 4l4 3.5M6 12v8h12v-8"/>', refresh: '<path d="M19 12a7 7 0 1 1-2-5M19 4v4h-4"/>'
 };
 export const svg = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
-export const iconBtn = (icon, label, attrs) => `<button class="icon" ${attrs} aria-label="${esc(label)}">${svg(icon)}</button>`;
+export const iconBtn = (icon, label, attrs) => `<button type="button" class="icon" ${attrs} aria-label="${esc(label)}">${svg(icon)}</button>`;
 /* A round checkbox. on('…') decides what ticking does. */
-export const tick = (action, id, isOn, label) => `<button class="tick" data-a="${action}" data-id="${esc(id)}" aria-pressed="${!!isOn}" aria-label="${esc(label)}"><i></i></button>`;
+export const tick = (action, id, isOn, label) => `<button type="button" class="tick" data-a="${action}" data-id="${esc(id)}" aria-pressed="${!!isOn}" aria-label="${esc(label)}"><i></i></button>`;
 export const badge = cat => `<i class="badge" aria-hidden="true">${MARK[cat] || '·'}</i>`;
 /* A list row that opens something. title and sub are HTML: escape what the person wrote. */
-export const row = (attrs, title, sub, right, { arrow = true, left = '' } = {}) => `<li>${left}<button class="tap row grow" ${attrs}><span class="grow"><span class="t1">${title}</span>${sub ? `<span class="line2">${sub}</span>` : ''}</span>${right ? `<span class="when">${right}</span>` : ''}${arrow ? '<i class="chev" aria-hidden="true"></i>' : ''}</button></li>`;
+export const row = (attrs, title, sub, right, { arrow = true, left = '' } = {}) => `<li>${left}<button type="button" class="tap row grow" ${attrs}><span class="grow"><span class="t1">${title}</span>${sub ? `<span class="line2">${sub}</span>` : ''}</span>${right ? `<span class="when">${right}</span>` : ''}${arrow ? '<i class="chev" aria-hidden="true"></i>' : ''}</button></li>`;
 export const ul = (rows, cls = '') => `<ul class="list ${cls}">${rows.join('')}</ul>`;
 export const section = (title, html, right = '') => `<section>${title ? right ? `<div class="head"><h2>${title}</h2>${right}</div>` : `<h2>${title}</h2>` : ''}${html}</section>`;
-export const link = (attrs, text) => `<button class="link" ${attrs}>${text}</button>`;
+export const link = (attrs, text) => `<button type="button" class="link" ${attrs}>${text}</button>`;
 export const empty = (text, buttons = '') => `<div class="panel"><p>${text}</p>${buttons ? `<div class="row wrap gap1">${buttons}</div>` : ''}</div>`;
 export const seg = (action, map, cur) => `<div class="seg">${Object.keys(map).map(k => `<button data-a="${action}" data-id="${k}" aria-pressed="${String(cur) === k}">${map[k]}</button>`).join('')}</div>`;
 /* Category filter shared by Notes and Calendar (ui.filter). */

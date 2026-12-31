@@ -1,6 +1,6 @@
 /* What a week, a month or a year held, and what went together. Null means nothing was recorded. Pure. */
 import { iso, day, addDays, addMonths, daysBetween, monday, dt, dur, num, many, longDay } from '../core/util.js';
-import { habitDue } from '../core/plan.js';
+import { share, kept as wasKept, startOf } from './habits.js';
 import { waterOf, sleepOf } from './body.js';
 
 const mean = a => a.length ? a.reduce((n, x) => n + x, 0) / a.length : null;
@@ -16,15 +16,12 @@ export function firsts(S) {
     days: least(Object.keys(S.days).filter(d => recorded(S.days[d])))
   };
 }
-export const firstDay = S => least([...Object.values(firsts(S)), ...S.habits.flatMap(h => Object.keys(h.log).filter(d => h.log[d]))].filter(Boolean));
+export const firstDay = S => least([...Object.values(firsts(S)), ...S.habits.map(startOf)].filter(Boolean));
 
-/* A habit counts from its first tick. Today counts only once it is ticked, since the day is not over. */
+/* A habit counts from the day it began. Today counts only once it is ticked, since the day is not over. */
 export function habitsKept(S, ds, today) {
   let kept = 0, due = 0;
-  for (const h of S.habits) {
-    const from = least(Object.keys(h.log).filter(d => h.log[d])); if (!from) continue;
-    for (const d of ds) { if (d < from || d > today) continue; if (h.log[d]) { kept++; due++; } else if (d < today && habitDue(h, d)) due++; }
-  }
+  for (const h of S.habits) { const x = share(h, ds[0], ds[ds.length - 1], today); kept += x.kept; due += x.due; }
   return due ? { kept, due } : null;
 }
 /* Everything between two days, both included. Days still to come are left out. */
@@ -81,7 +78,7 @@ export function highlights(S, a, z, today) {
   const out = [], inside = d => d >= a && d <= z, top = o => Object.entries(o).sort((x, y) => y[1] - x[1])[0], tally = l => l.reduce((o, k) => { o[k] = (o[k] || 0) + 1; return o; }, Object.create(null));
   const done = S.tasks.filter(t => t.done && inside(iso(t.done))), best = top(tally(done.map(t => iso(t.done))));
   if (best && best[1] > 1) out.push(['Fullest day', `${longDay(best[0])}, ${many(best[1], 'note')} finished`]);
-  const kept = S.habits.map(h => [h.name, Object.keys(h.log).filter(d => h.log[d] && inside(d)).length]).filter(x => x[1]).sort((x, y) => y[1] - x[1])[0];
+  const kept = S.habits.map(h => [h.name, Object.keys(h.log).filter(d => inside(d) && wasKept(h, d)).length]).filter(x => x[1]).sort((x, y) => y[1] - x[1])[0];
   if (kept) out.push(['Habit kept most', `${kept[0]}, ${many(kept[1], 'day')}`]);
   const gym = top(tally(S.sessions.filter(s => inside(iso(s.s))).map(s => s.name))); if (gym) out.push(['Workout done most', `${gym[0]}, ${gym[1] === 1 ? 'once' : many(gym[1], 'time')}`]);
   const w = S.weights.filter(x => inside(x.d)); if (w.length > 1) out.push(['Weight', `${num(w[0].kg, 1)} to ${num(w[w.length - 1].kg, 1)} kg`]);

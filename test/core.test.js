@@ -47,10 +47,6 @@ test('low energy keeps what matters and loses nothing', () => {
   assert.deepEqual(ids(15), [['imp', 'timed'], ['small', 'late', 'big']]);
   assert.deepEqual(ids(50)[1], ['big']);
 });
-test('streaks skip days off and survive an unfinished today', () => {
-  const h = { days: [1, 3, 5], log: { '2026-12-28': 1, '2026-12-25': 1, '2026-12-23': 1 } };
-  assert.equal(L.streak(h, T), 3); h.log[T] = 1; assert.equal(L.streak(h, T), 4);
-});
 test('money total uses the last known balance, and unknown is not zero', () => {
   const a = [{ kind: 'cash', hist: [{ d: '2026-12-01', v: 100 }, { d: '2026-12-20', v: 150 }] }, { kind: 'invest', hist: [{ d: '2026-12-10', v: 1000 }] }];
   assert.equal(L.total(a, '2026-12-15'), 1100); assert.equal(L.total(a, T), 1150); assert.equal(L.total(a, '2026-11-01'), null);

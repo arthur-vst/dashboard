@@ -54,4 +54,3 @@
 .cal-form input:not([type=checkbox]),dialog input[type=date],dialog input[type=time]{min-width:0;appearance:none;-webkit-appearance:none}
 @media(max-width:374px){.cal-head h1{font-size:26px;padding-top:7px}}
 /* a long title must not push Close off the sheet */
-dialog .head h2{min-width:0;overflow-wrap:anywhere}

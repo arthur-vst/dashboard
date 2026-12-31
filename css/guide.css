@@ -7,7 +7,7 @@
 .guide details{border-top:1px solid var(--line)}.guide details>summary{min-height:52px;color:var(--ink);justify-content:space-between}
 .guide details p{color:var(--soft);padding-bottom:14px;margin:0}
 .guide .g-old{border-bottom:1px solid var(--line);margin-top:20px}.guide .g-old p{padding:0}.guide .g-old ol{margin-bottom:18px}
-.copy code{white-space:pre-wrap}
+.copy{display:flex;gap:10px;align-items:center;background:var(--fill);border-radius:16px;padding:8px 8px 8px 16px;margin:8px 0}.copy .btn{background:var(--ink);color:var(--on)}.copy code{flex:1;min-width:0;font:500 16px/1.4 inherit;font-family:inherit;overflow-wrap:anywhere;white-space:pre-wrap}
 .g-eg{background:var(--fill);border-radius:14px;padding:12px 14px;font-size:15px;overflow-wrap:anywhere}
 #said{margin-top:14px}
 .g-toast{bottom:20px;padding:14px 18px}
