@@ -11,7 +11,7 @@ const b = await (pw.chromium || pw.default.chromium).launch(); let failed = 0;
 const run = async (file, name, fn) => {
   const errors = [], c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, timezoneId: 'Europe/Paris', acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] });
   c.setDefaultTimeout(8000);
-  c.on('page', p => { p.on('pageerror', e => errors.push('page error: ' + e.message)); p.on('console', m => m.type() === 'error' && errors.push('console: ' + m.text())); p.on('request', r => { if (!r.url().startsWith(url) && !/^(blob|data):/.test(r.url())) errors.push('left the page: ' + r.url()); }); });
+  c.on('page', p => { p.on('pageerror', e => errors.push('page error: ' + e.message)); p.on('console', m => m.type() === 'error' && errors.push('console: ' + m.text())); p.on('request', r => { if (!r.url().startsWith(url) && !(r.url().startsWith('https://world.openfoodfacts.org/') && name.startsWith('open food facts')) && !/^(blob|data):/.test(r.url())) errors.push('left the page: ' + r.url()); }); });
   let e = null; try { const page = await c.newPage(); await fn({ page, url, assert, newPage: () => c.newPage(), context: c }); if (errors.length) throw Error(errors.join('\n')); } catch (x) { e = x; failed++; }
   console.log(e ? 'FAIL' : 'ok  ', file, '-', name, e ? '\n     ' + String(e.message).split('\n').slice(0, 10).join('\n     ') + '\n     ' + (String(e.stack).match(/test\/browser\/\S+/) || '') : ''); await c.close();
 };

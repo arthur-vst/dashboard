@@ -43,7 +43,7 @@ function timer(a) {
   only(o, 'left', number(a.left, 0)); only(o, 'rest', number(a.rest, 1)); return o;
 }
 const FOOD = ['kcal', 'protein', 'carbs', 'fat'];
-const food = f => { const o = { ...f }; for (const k of FOOD) if (k in o) o[k] = number(f[k], 0, 1e6); only(o, 'g', number(f.g, 0, 1e6)); only(o, 'n', number(f.n, 0)); only(o, 'meal', text(f.meal) || null); return o; };
+const food = f => { const o = { ...f }; for (const k of FOOD) if (k in o) o[k] = number(f[k], 0, 1e6); only(o, 'g', number(f.g, 0, 1e6)); only(o, 'fibre', number(f.fibre, 0, 1e6)); only(o, 'n', number(f.n, 0)); only(o, 'meal', text(f.meal) || null); return o; };
 function oneDay(x) {
   const o = { ...x, food: named(x.food, 'name', food) };
   only(o, 'water', number(x.water, 0, 1e5)); only(o, 'sleep', number(x.sleep, 0, 1440)); only(o, 'journal', text(x.journal) || null);

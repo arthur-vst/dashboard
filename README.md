@@ -2,7 +2,7 @@
 
 A private dashboard for the iPhone, in one page: notes, calendar, habits, focus, workouts, sleep, food and meal plans, caffeine, money, goals, a journal, people and birthdays, a weekly review, and a search over all of it. White or black, following the phone's appearance or your choice in Settings.
 
-There is no account and no server. Everything you enter stays in the browser on your phone, and the page's security policy stops it from sending anything anywhere. Clearing the browser's data deletes it, so save a copy now and then from Settings.
+There is no account and no server. Everything you enter stays in the browser on your phone. One thing can leave it: when you tap to search packaged food, the words or barcode you typed go to [Open Food Facts](https://world.openfoodfacts.org), a public database. The page's security policy allows no other address. Clearing the browser's data deletes it, so save a copy now and then from Settings.
 
 ## How data gets in
 
@@ -10,9 +10,16 @@ There is no account and no server. Everything you enter stays in the browser on 
 - Your iPhone calendars come in through one Apple shortcut that you build once. It opens Desk with the events after `#h=` in the address, a part that browsers never send to a server. `guide.html` explains how to build it.
 - A copy saved from Settings can be loaded again, on this phone or another.
 
+- A meal can be described in your own words, `big plate of pasta with pesto, 2 eggs`. Desk estimates it on the phone from a built-in list of 292 foods and dishes. A photo of a meal goes to Claude through the share sheet, if you send it, and you paste the answer back.
+- The figures of a nutrition label are typed in for 100 g, with the weight eaten.
+
 ## Try it
 
 Add `?demo` to the address to see Desk with made-up data. Nothing is saved there.
+
+## Made with
+
+- Products: [Open Food Facts](https://world.openfoodfacts.org), under the Open Database License.
 
 ## Working on it
 
