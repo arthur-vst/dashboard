@@ -29,6 +29,7 @@ const split = s => plain(String(s).normalize('NFC').replace(/\bth[ée]s?(?![\p{L
 const words = s => split(s).filter(w => !SMALL.has(w)).map(stem);
 const NOT = new Set(raw.NOT.split(' ').map(stem)), LINKS = new Set(raw.LINKS.split(' ')), BREAKS = new Set(raw.BREAKS.split(' ').map(stem));
 const sameStem = m => new Map([...m].flatMap(([k, v]) => [[k, v], [stem(k), v]]));
+const UNCOOKED = new Set('dry dried raw uncooked sec seche cru crue'.split(' '));
 const numbers = sameStem(NUMBERS), sizes = sameStem(SIZES), units = sameStem(UNITS), idle = new Set([...IDLE].map(stem));
 
 const index = (list, into = new Map()) => { for (const f of list) for (const w of f.words) { const k = words(w).join(' '); if (k) into.set(k, f); } return into; };
@@ -113,6 +114,9 @@ export function estimate(text, saved = []) {
       if (METRIC[u] && last && !last.q.said && !odd.length) { last.q = q; q = nothing(); }
       continue;
     }
+    /* "Rice 100 g dry": said after the amount. */
+    const said = UNCOOKED.has(w) && !odd.length && (run[run.length - 1] || before[before.length - 1]);
+    if (said && said.f.dry) { said.f = byName.get(said.f.dry); continue; }
     if (idle.has(w) || w.length < 2) continue;
     if (not) { not = false; continue; }
     const near = w.length > 4 && [...KNOWN.keys()].find(k => k.length > 4 && !k.includes(' ') && close(w, k));

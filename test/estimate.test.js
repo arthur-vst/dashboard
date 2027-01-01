@@ -22,6 +22,11 @@ test('amounts are read before or after a food, in both languages', () => {
   assert.deepEqual(said("1 cuillère à soupe d'huile d'olive, 1 1/2 avocado"), [['Olive oil', 13], ['Avocado', 210]]);
   assert.deepEqual(said('2 oeufs, an egg, 25cl de lait'), [['Eggs', 110], ['Eggs', 55], ['Milk', 250]]);
 });
+test('dry and cooked weights are told apart, and cooked is assumed on a plate', () => {
+  for (const s of ['100 g riz cru', 'riz 100g sec', 'dry rice 100 g', '100 g of rice (uncooked)', 'riz basmati cru 100 g']) assert.deepEqual(said(s), [['Rice, dry', 100]], s);
+  for (const s of ['100 g riz', '100 g riz cuit', 'cooked rice 100 g']) assert.deepEqual(said(s), [['Rice, cooked', 100]], s);
+  assert.deepEqual(said('90 g de pâtes sèches, pesto'), [['Pasta, dry', 90], ['Pesto', 30]]);
+});
 test('accents, typing slips, things left out and fillings', () => {
   assert.deepEqual(said('thé, pâté, pâtes'), [['Tea', 250], ['Pate', 45], ['Pasta, cooked', 220]]);
   assert.deepEqual(said('spagetti carbonara'), [['Carbonara', 350]]);

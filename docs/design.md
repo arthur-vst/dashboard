@@ -46,6 +46,7 @@ Approved in conversation on 30 December 2026.
 **Estimates, products and labels (added 1 January 2027):** the user asked to describe a meal roughly and get its calories, by text or by photo, to connect the food list to a public database for the French market, and to scan a label so nothing is guessed.
 - Text is estimated on the phone, from typical foods and portions in `dishes.js`. Words it does not know are named, never silently dropped. The range is a rule of thumb: 25% either way for an assumed portion, 10% for a typed weight.
 - A page without a server cannot recognise a photo, and a public page cannot hold a key. The photo is shared to Claude and the answer pasted back.
+- Rice, pasta and the like are listed twice, dry first, then cooked, because the user weighs them dry. A described meal is taken as cooked unless it says dry.
 - Products come from Open Food Facts, limited to those sold in France. This is the first thing Desk sends anywhere. It takes a tap and sends only what was typed in the search.
 - A label is typed in: calories, protein, carbs, fat and fibre for 100 g, and the weight eaten. A camera reader was built first and taken out the same day, at the user's request. Figures that do not add up (4, 4, 9 and 2 kcal a gram) are pointed out. Fibre as the fourth macro is our reading of "4 macros".
 - Fibre is shown for the day where foods say it. It has no goal and is not in the planner.
