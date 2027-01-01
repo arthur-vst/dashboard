@@ -13,6 +13,7 @@ import './features/body.js';
 import './features/training.js';
 import './features/sleep.js';
 import './features/food.js';
+import './features/estimate.js';
 import './features/caffeine.js';
 import './features/meals.js';
 import './features/life.js';

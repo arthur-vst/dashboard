@@ -85,6 +85,9 @@ export function findFood(S, q, today) {
     recipes: pick(recipes(S).map(ofRecipe), 8), ingredients: pick(Object.keys(M.INGREDIENTS).map(ofIngredient), 8)
   };
 }
+/* Foods of the table in dishes.js, for 100 g as eaten, found by any of their words. */
+export const common = (table, name) => { const f = table.find(x => x.name === name); return f ? { key: 't:' + f.name, name: f.name, ...values(f), g: 100, serving: f.portion } : null; };
+export const findCommon = (table, q, n = 6) => table.map(f => ({ f, s: Math.min(...[f.name, ...f.words].map(w => match(w, q)).map(s => s < 0 ? 9 : s)) })).filter(a => a.s < 9).sort((a, b) => a.s - b.s).slice(0, n).map(a => common(table, a.f.name));
 export const mostUsed = S => S.foods.slice().sort((a, b) => (b.n || 0) - (a.n || 0) || a.name.localeCompare(b.name)).map(saved);
 /* Counts the use of a saved food that was just eaten. */
 export function countUse(S, name) { const f = S.foods.find(x => plain(x.name) === plain(name)); if (f) f.n = (f.n || 0) + 1; }
