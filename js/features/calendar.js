@@ -39,7 +39,7 @@ export function agendaRows(items, d) {
 /* ---------- pieces ---------- */
 function status() {
   const i = S.lastImport, k = C.known(S);
-  if (!i || !i.at) return S.events.length ? '' : `<div class="gap2">${empty('Your iPhone calendars show up here once you connect them. You build one small shortcut, about ten minutes.', '<a class="btn main" href="guide.html">Connect calendars</a>')}</div>`;
+  if (!i || !i.at) return S.events.length ? '' : `<div class="gap2">${empty('Your iPhone calendars show up here once you connect them. You add one shortcut and allow it to read them.', '<a class="btn main" href="guide.html">Connect calendars</a>')}</div>`;
   const d = iso(i.at), late = daysBetween(d, today()) >= 3;
   return `<p class="soft small cal-status">Calendar updated ${d === today() ? 'today at ' + hm(i.at) : near(d).toLowerCase() === 'yesterday' ? 'yesterday at ' + hm(i.at) : longDay(d)}${k && k.until >= today() ? `, known up to ${dt(k.until, { day: 'numeric', month: 'long' })}` : ''}. ${i.badCount ? `${link('data-a="go" data-page="settings"', many(i.badCount, 'line') + ' could not be read')}. ` : ''}<a class="link ${late ? 'cal-late' : ''}" href="shortcuts://run-shortcut?name=Desk">Update now</a></p>`;
 }

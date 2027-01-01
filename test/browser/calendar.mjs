@@ -46,8 +46,12 @@ export default {
     const [file] = await Promise.all([page.waitForEvent('download'), page.click('dialog .main')]), text = await readFile(await file.path(), 'utf8');
     assert.ok(text.includes(`DTSTART:${day(2).replace(/-/g, '')}T193000`)); assert.ok(text.includes('SUMMARY:Dîner\\, chez nous'));
   },
+  async 'guide: starts with the ready-made shortcut, the hand-built steps are folded'({ page, url, assert }) {
+    await page.goto(url + 'guide.html'); assert.equal(await page.getAttribute('#go', 'href'), 'shortcuts://run-shortcut?name=Desk'); assert.equal(await page.isVisible('#addr'), false);
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click('#get')]); assert.equal(file.suggestedFilename(), 'Desk.shortcut'); assert.equal(await file.failure(), null);
+  },
   async 'guide: copies the address and reads pasted lines without saving'({ page, url, assert }) {
-    await page.goto(url + 'guide.html'); assert.equal(await page.innerText('#addr'), url + '#h=');
+    await page.goto(url + 'guide.html'); await page.click('#hand > summary'); assert.equal(await page.innerText('#addr'), url + '#h=');
     await page.fill('#lines', LINES.join('\n') + '\nhalf a title'); const t = await page.innerText('#said');
     assert.match(t, /understands 4 events/); assert.match(t, /1 line could not be read/); assert.ok(t.includes(NASTY)); assert.equal(await page.evaluate(() => window.hacked), undefined);
     await page.fill('#lines', `${day(1)} | ${day(1)} | Perso | x`); assert.match(await page.innerText('#said'), /hours are missing/);
