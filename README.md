@@ -11,7 +11,7 @@ There is no account and no server. Everything you enter stays in the browser on 
 - A copy saved from Settings can be loaded again, on this phone or another.
 
 - A meal can be described in your own words, `big plate of pasta with pesto, 2 eggs`. Desk estimates it on the phone from a built-in list of 292 foods and dishes. A photo of a meal goes to Claude through the share sheet, if you send it, and you paste the answer back.
-- A nutrition label can be photographed. It is read on the phone.
+- The figures of a nutrition label are typed in for 100 g, with the weight eaten.
 
 ## Try it
 
@@ -20,7 +20,6 @@ Add `?demo` to the address to see Desk with made-up data. Nothing is saved there
 ## Made with
 
 - Products: [Open Food Facts](https://world.openfoodfacts.org), under the Open Database License.
-- Reading labels: [Tesseract.js](https://github.com/naptha/tesseract.js) 7 and its French data, in `vendor/tesseract/`, under the Apache License 2.0 (the data package is marked MIT).
 
 ## Working on it
 

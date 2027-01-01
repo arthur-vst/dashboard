@@ -30,7 +30,7 @@ bodyPart('food', () => {
   return `<div class="foodday">${iconBtn('left', 'Previous day', 'data-a="food-day" data-v="-1"')}<h2 aria-live="polite">${near(d)}</h2>${iconBtn('right', 'Next day', `data-a="food-day" data-v="1" ${d === t ? 'disabled' : ''}`)}</div>
   <p class="hero${k === null ? ' soft' : ''}">${k === null ? 'No food yet' : num(k) + '<span class="unit"> kcal</span>'}</p>
   ${g.kcal ? `<p class="soft foodgoal">${k > g.kcal ? num(k - g.kcal) + ' over' : num(g.kcal - (k || 0)) + ' left of'} your ${link('data-a="go" data-page="settings"', num(g.kcal) + ' goal')}</p>${meter(k || 0, g.kcal)}` : ''}
-  ${food.length ? `<div class="macros">${macros}</div>${vague && vague < food.length ? `<p class="soft small gap1">${many(vague, 'entry has', 'entries have')} calories only.</p>` : ''}` : ''}
+  ${food.length ? `<div class="macros">${macros}</div>${vague && vague < food.length ? `<p class="soft small gap1">${many(vague, 'entry has', 'entries have')} calories only.</p>` : ''}${fibre(d)}` : ''}
   <div class="row wrap gap2"><button class="btn main" data-a="food-open">Add food</button><button class="btn" data-a="meal-guess">Estimate a meal</button>${before.length ? `<button class="btn" data-a="food-copy">${d === t ? 'Same as yesterday' : 'Same as the day before'}</button>` : ''}</div>
   ${usual.length ? `<div class="strip oftenfood" role="group" aria-label="Eaten often">${usual.map(f => `<button class="chip" data-a="food-now" data-id="${esc(f.key)}" aria-label="Add ${esc(f.name)}, ${kcal(f.kcal)}"><span class="cut">${named(f)}</span><span class="soft">&nbsp;${num(f.kcal)}</span></button>`).join('')}</div>` : ''}
   ${g.kcal ? '' : goalsPanel()}
@@ -38,6 +38,7 @@ bodyPart('food', () => {
   ${mealTicks(d) ? section('Planned', mealTicks(d)) : ''}
   ${waterPart(d)}${trends()}`;
 });
+const fibre = d => { const { v, missing } = F.macroOf(S, d, 'fibre'); return v === null ? '' : `<p class="soft small gap1">Fibre: ${num(v, 1)} g${missing ? `, without ${many(missing, 'food')} that ${missing === 1 ? 'does' : 'do'} not say` : ''}.</p>`; };
 const goalsPanel = () => `<section class="panel"><h2>Set a daily goal</h2><p class="gap1">Pick one to start from. You can change every number later.</p>${ul(Object.keys(M.PRESETS).map(k => { const p = M.PRESETS[k]; return row(`data-a="food-goal" data-id="${k}"`, p.label, `${kcal(p.kcal)}, ${p.protein} g protein`); }))}<button class="link" data-a="go" data-page="settings">Set my own numbers</button></section>`;
 function waterPart(d) {
   const w = waterOf(S, d), g = S.settings.water, at = d < today() ? ` data-d="${d}"` : '';
@@ -64,7 +65,7 @@ page('food-add', { tab: 'body', up: 'body', name: 'Add food', view: () => {
   const d = shown(), k = foodOf(S, d, 'kcal'); ui.part = 'food';
   return `<h1>Add food</h1><p class="soft">${near(d)}, ${k === null ? 'nothing yet' : kcal(k) + ' so far'}</p>
   <form data-f="food-find" class="gap2"><input type="search" name="q" id="foodq" data-i="food-find" value="${esc(ui.foodFind || '')}" placeholder="Banana 105, riz 150 g, barcode" aria-label="Search foods, or type a name and its calories, or a barcode" enterkeyhint="done" autocomplete="off" autocorrect="off"></form>
-  <div class="row wrap gap1"><button class="btn" data-a="meal-guess">Estimate a meal</button><button class="btn" data-a="label-scan">Scan a label</button><button class="btn" data-a="food-new">New food</button><button class="btn" data-a="food-kcal">Calories only</button></div>
+  <div class="row wrap gap1"><button class="btn" data-a="meal-guess">Estimate a meal</button><button class="btn" data-a="label-open">From a label</button><button class="btn" data-a="food-new">New food</button><button class="btn" data-a="food-kcal">Calories only</button></div>
   <div id="foodfound">${found()}</div>`;
 } });
 /* One food: tap the row to choose how much, or the plus to add it straight away. */
@@ -92,7 +93,7 @@ function shop(q, g = null) {
   return section('Products in France', !a ? `<p class="soft">${code ? 'This looks like a barcode.' : 'Brands and packaged food.'} Only ${code ? 'the barcode' : `"${esc(q)}"`} is sent to Open Food Facts.</p>${button(code ? 'Look up this barcode' : 'Search products')}`
     : a.state === 'wait' ? '<p class="soft" role="status">Searching…</p>'
     : a.state === 'failed' ? `<p role="status">${navigator.onLine === false ? 'You are offline.' : 'Open Food Facts did not answer. Its name search is often busy, and a barcode works more reliably.'}</p>${button('Try again')}`
-    : a.list.length ? ul(a.list.map(f => foodRow(g ? { ...f, x: g / f.g } : f))) + credit : `<p class="soft" role="status">${code ? 'This product is not there, or has no calories. Scan its label instead.' : 'No product has that name.'}</p>`);
+    : a.list.length ? ul(a.list.map(f => foodRow(g ? { ...f, x: g / f.g } : f))) + credit : `<p class="soft" role="status">${code ? 'This product is not there, or has no calories. Use "From a label" instead.' : 'No product has that name.'}</p>`);
 }
 async function lookUp(q) {
   const code = barcode(q), a = asked = { q: code || plain(q), state: 'wait', list: [] }, draw = () => { const el = $('#foodfound'); if (el && asked === a) el.innerHTML = found(); };
@@ -115,7 +116,7 @@ export const badKcal = v => pos(v) === null ? 'Type the calories as a number.' :
 /* How much of a food. `cur` is a copy, never something inside S. */
 let cur = null;
 const amountOf = v => cur.g ? v / cur.g : v;
-const amountText = x => { const e = F.entry(cur, x), m = Object.keys(F.MACROS).filter(k => e[k] !== null).map(k => `${num(e[k])} g ${F.MACROS[k].toLowerCase()}`); return `<span class="num">${kcal(e.kcal)}</span><span class="soft small">${m.join(', ') || 'Calories only'}</span>`; };
+const amountText = x => { const e = F.entry(cur, x), m = [...Object.keys(F.MACROS), 'fibre'].filter(k => e[k] !== null && e[k] !== undefined).map(k => `${num(e[k])} g ${(F.MACROS[k] || 'Fibre').toLowerCase()}`); return `<span class="num">${kcal(e.kcal)}</span><span class="soft small">${m.join(', ') || 'Calories only'}</span>`; };
 on('food-amount', b => {
   cur = foodAt(b.dataset.id); if (!cur) return;
   const x = +b.dataset.x || 1, v = +((cur.g || 1) * x).toFixed(cur.g ? 1 : 2), egg = cur.key === 'i:oeufs';
@@ -131,9 +132,9 @@ onInput('food-n', el => showAmount(el.value));
 
 /* ---------- typing a food, changing an entry or a saved food ---------- */
 let editing = null; // a copy of the entry being changed, and its day
-const figures = (f, g) => `<div class="two">${field('Calories', 'kcal', f.kcal, 'inputmode="decimal"')}${field(g, 'g', f.g, 'inputmode="decimal" data-i="food-g"')}</div><div class="three">${Object.keys(F.MACROS).map(k => field(F.MACROS[k] + ', g', k, f[k], 'inputmode="decimal"')).join('')}</div>`;
-const readFigures = v => { const o = { name: v.name.trim(), g: pos(v.g) || null }; for (const k of M.KEYS) o[k] = pos(v[k]); if (o.kcal === null && (o.protein || o.carbs || o.fat)) o.kcal = Math.round((o.protein || 0) * 4 + (o.carbs || 0) * 4 + (o.fat || 0) * 9); return o; };
-const badFood = v => !v.name.trim() ? 'Give it a name.' : M.KEYS.some(k => v[k].trim() && pos(v[k]) === null) || (v.g.trim() && !pos(v.g)) ? 'One of the numbers cannot be read.' : badKcal(readFigures(v).kcal);
+const figures = (f, g) => `<div class="two">${field('Calories', 'kcal', f.kcal, 'inputmode="decimal"')}${field(g, 'g', f.g, 'inputmode="decimal" data-i="food-g"')}</div><div class="two">${[...Object.keys(F.MACROS), 'fibre'].map(k => field((F.MACROS[k] || 'Fibre') + ', g', k, f[k], 'inputmode="decimal"')).join('')}</div>`;
+const readFigures = v => { const o = { name: v.name.trim(), g: pos(v.g) || null }; for (const k of F.FIGURES) o[k] = pos(v[k]); if (o.kcal === null && (o.protein || o.carbs || o.fat)) o.kcal = Math.round((o.protein || 0) * 4 + (o.carbs || 0) * 4 + (o.fat || 0) * 9); return o; };
+const badFood = v => !v.name.trim() ? 'Give it a name.' : F.FIGURES.some(k => v[k].trim() && pos(v[k]) === null) || (v.g.trim() && !pos(v.g)) ? 'One of the numbers cannot be read.' : badKcal(readFigures(v).kcal);
 on('food-new', () => {
   const y = F.readFood(ui.page === 'food-add' ? ui.foodFind || '' : ''); cur = editing = null;
   open({ title: 'New food', html: field('Name', 'name', y.name, 'autocomplete="off"') + figures({ kcal: y.kcal, g: y.g }, 'Weight, g') + '<p class="soft small gap1">Only the calories are needed. With a weight, you can add it by the gram later.</p>' + check('Remember this food', 'keep', true), ok: 'Add food', check: badFood,
@@ -144,9 +145,9 @@ on('food-edit', b => {
   editing = { ...f, d }; cur = null;
   open({ title: 'Change food', html: `<div class="chips gap2">${[[.5, 'Half'], [1, 'As it was'], [2, 'Double']].map(([x, l]) => `<button type="button" class="chip" data-a="food-scale" data-v="${x}" aria-pressed="${x === 1}">${l}</button>`).join('')}</div>${field('Name', 'name', f.name, 'autocomplete="off"')}${figures(f, 'Weight, g')}${S.foods.some(x => plain(x.name) === plain(f.name)) || f.meal ? '' : check('Remember this food', 'keep', false)}`, ok: 'Save',
     extra: danger('food-del', id, 'Remove'), check: badFood,
-    save: v => change('Food changed', () => { const o = readFigures(v), e = dayOf(d).food.find(x => x.id === id); if (!e) return; Object.assign(e, o); if (!o.g) delete e.g; if (v.keep) F.remember(S, o); }) });
+    save: v => change('Food changed', () => { const o = readFigures(v), e = dayOf(d).food.find(x => x.id === id); if (!e) return; Object.assign(e, o); if (!o.g) delete e.g; if (o.fibre === null) delete e.fibre; if (v.keep) F.remember(S, o); }) });
 });
-const fill = x => { for (const k of M.KEYS) if (editing[k] !== null && editing[k] !== undefined) sheet.querySelector(`[name=${k}]`).value = k === 'kcal' ? Math.round(editing[k] * x) : Math.round(editing[k] * x * 10) / 10; };
+const fill = x => { for (const k of F.FIGURES) if (editing[k] !== null && editing[k] !== undefined) sheet.querySelector(`[name=${k}]`).value = k === 'kcal' ? Math.round(editing[k] * x) : Math.round(editing[k] * x * 10) / 10; };
 on('food-scale', b => { const x = +b.dataset.v; fill(x); if (editing.g) sheet.querySelector('[name=g]').value = Math.round(editing.g * x * 10) / 10; sheet.querySelectorAll('[data-a=food-scale]').forEach(c => c.setAttribute('aria-pressed', c === b)); });
 /* A new weight for an entry that had one brings its figures along. */
 onInput('food-g', el => { const g = pos(el.value); if (editing && editing.g && g) fill(g / editing.g); });
@@ -155,7 +156,7 @@ on('food-saved', b => {
   const id = b.dataset.id, f = S.foods.find(x => x.id === id); if (!f) return;
   editing = null;
   open({ title: 'Saved food', html: field('Name', 'name', f.name, 'autocomplete="off"') + figures(f, 'Weight, g'), ok: 'Save', extra: danger('food-forget', id), check: badFood,
-    save: v => change('Saved food changed', () => { const o = readFigures(v), e = S.foods.find(x => x.id === id); if (!e) return; Object.assign(e, o); if (!o.g) delete e.g; }) });
+    save: v => change('Saved food changed', () => { const o = readFigures(v), e = S.foods.find(x => x.id === id); if (!e) return; Object.assign(e, o); if (!o.g) delete e.g; if (o.fibre === null) delete e.fibre; }) });
 });
 on('food-forget', b => { close(); change('Saved food deleted', () => { S.foods = S.foods.filter(f => f.id !== b.dataset.id); }); });
 on('food-copy', () => {

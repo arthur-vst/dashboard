@@ -1,9 +1,8 @@
-/* Estimating a meal, products of Open Food Facts (answers made up here) and reading a label with the camera. */
+/* Estimating a meal, products of Open Food Facts (answers made up here) and figures typed from a label. */
 const open = async (page, url) => { await page.goto(url); await page.click('nav [data-page=body]'); await page.click('[data-a=body-part][data-id=food]'); };
 const saved = page => page.evaluate(() => JSON.parse(localStorage['desk.v2']));
 const eaten = async page => Object.values((await saved(page)).days).flatMap(d => d.food || []);
 const save = page => page.click('dialog .foot .main');
-const label = `<body style="margin:0;padding:30px;background:#fff;font:26px Arial;width:620px"><b>Valeurs nutritionnelles moyennes</b><table style="width:100%;border-collapse:collapse;font-size:25px">${[['', 'Pour 100 g', 'Par portion (30 g)'], ['Énergie', '1852 kJ / 441 kcal', '556 kJ / 132 kcal'], ['Matières grasses', '15,2 g', '4,6 g'], ['dont acides gras saturés', '2,1 g', '0,6 g'], ['Glucides', '62,5 g', '18,8 g'], ['dont sucres', '19,8 g', '5,9 g'], ['Fibres alimentaires', '7,1 g', '2,1 g'], ['Protéines', '9,9 g', '3,0 g'], ['Sel', '0,35 g', '0,11 g']].map(r => `<tr>${r.map(c => `<td style="border-bottom:1px solid #999;padding:7px 4px">${c}</td>`).join('')}</tr>`).join('')}</table>`;
 const shot = async (context, html) => { const p = await context.newPage(); await p.setViewportSize({ width: 680, height: 560 }); await p.setContent(html); const b = await p.screenshot(); await p.close(); return b; };
 const choose = async (page, tap, buffer) => { const [c] = await Promise.all([page.waitForEvent('filechooser'), tap()]); await c.setFiles({ name: 'p.png', mimeType: 'image/png', buffer }); };
 
@@ -27,13 +26,13 @@ export default {
     await page.fill('dialog textarea', 'I assumed a normal plate.\nMEAL: Salmon and rice\nTOTAL: 1,050 kcal, 42 g protein, 90 g carbs, 51.5 g fat'); assert.match(await page.innerText('#mealsum'), /1,050 kcal/); await save(page);
     const [e] = await eaten(page); assert.deepEqual([e.name, e.kcal, e.protein, e.fat], ['Salmon and rice', 1050, 42, 52]);
   },
-  'a label: read on the phone, weight, exact figures': async ({ page, url, assert, context }) => {
-    await open(page, url); await page.click('[data-a=food-open]'); await choose(page, () => page.click('[data-a=label-scan]'), await shot(context, label));
-    await page.waitForSelector('#labelsay:has-text("Compare these")', { timeout: 60000 });
-    for (const [k, v] of [['kcal', '441'], ['protein', '9.9'], ['carbs', '62.5'], ['fat', '15.2']]) assert.equal(await page.inputValue(`dialog [name=${k}]`), v, k);
-    await save(page); assert.match(await page.innerText('#sherr'), /weight/); await page.fill('dialog [name=g]', '45'); assert.match(await page.innerText('#labelsum'), /198 kcal/);
-    await page.fill('dialog [name=fat]', '52'); assert.match(await page.innerText('#labelsum'), /do not add up/); await page.fill('dialog [name=fat]', '15,2');
-    await page.fill('dialog [name=name]', 'Granola'); await save(page); const [e] = await eaten(page); assert.deepEqual([e.name, e.kcal, e.protein, e.carbs, e.fat, e.g], ['Granola', 198, 4.5, 28.1, 6.8, 45]); assert.equal((await saved(page)).foods[0].g, 100);
+  'a label: typed for 100 g, weight, fibre kept and changed': async ({ page, url, assert }) => {
+    await open(page, url); await page.click('[data-a=food-open]'); await page.click('[data-a=label-open]');
+    for (const [k, v] of [['kcal', '441'], ['protein', '9,9'], ['carbs', '62,5'], ['fat', '52'], ['fibre', '7,1']]) await page.fill(`dialog [name=${k}]`, v);
+    await save(page); assert.match(await page.innerText('#sherr'), /weight/); assert.match(await page.innerText('#labelsum'), /do not add up/); await page.fill('dialog [name=fat]', '15,2'); await page.fill('dialog [name=g]', '45'); assert.match(await page.innerText('#labelsum'), /198 kcal\s+5 g protein, 28 g carbs, 7 g fat, 3 g fibre/);
+    await page.fill('dialog [name=name]', 'Granola'); await save(page); const [e] = await eaten(page); assert.deepEqual([e.name, e.kcal, e.protein, e.carbs, e.fat, e.fibre, e.g], ['Granola', 198, 4.5, 28.1, 6.8, 3.2, 45]); const [f] = (await saved(page)).foods; assert.deepEqual([f.g, f.fibre], [100, 7.1]);
+    await page.click('.back'); assert.match(await page.innerText('main'), /Fibre: 3.2 g\./); await page.click('[data-a=food-edit]'); await page.click('dialog [data-a=food-scale][data-v="2"]'); await save(page); assert.equal((await eaten(page))[0].fibre, 6.4);
+    await page.reload(); assert.equal((await eaten(page))[0].fibre, 6.4);
   },
   'open food facts: by name, by barcode, when it fails; nothing before the tap': async ({ page, url, assert }) => {
     const calls = []; let status = 200;

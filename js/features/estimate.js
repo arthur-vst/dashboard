@@ -1,15 +1,15 @@
-/* A meal described or photographed, and a label read by the camera. */
+/* A meal described or photographed, and the figures of a label. */
 import { S } from '../core/store.js';
 import { $, on, onInput, open, sheet, field, area, check, toast, esc } from '../core/ui.js';
 import { num, pos, today, longDay } from '../core/util.js';
 import * as F from '../logic/food.js';
 import * as E from '../logic/estimate.js';
-import { readLabel, addsUp } from '../logic/label.js';
-import { pick, small, readText } from '../core/photo.js';
+import { addsUp } from '../logic/label.js';
+import { pick, small } from '../core/photo.js';
 import { add, shown, badKcal } from './food.js';
 
 const kcal = n => num(n) + ' kcal', to = () => 'Add to ' + (shown() === today() ? 'today' : longDay(shown()));
-const macros = o => Object.keys(F.MACROS).filter(k => o[k] !== null).map(k => `${num(o[k])} g ${F.MACROS[k].toLowerCase()}`).join(', ') || 'Calories only';
+const macros = o => [...Object.keys(F.MACROS), 'fibre'].filter(k => o[k] !== null && o[k] !== undefined).map(k => `${num(o[k])} g ${(F.MACROS[k] || 'Fibre').toLowerCase()}`).join(', ') || 'Calories only';
 
 /* ---------- a meal in words, or in a photo ---------- */
 let photo = null, picture = '', size = 1;
@@ -60,38 +60,20 @@ on('meal-send', async () => {
   toast(await copied ? photo ? 'Question copied. Paste it in Claude with the photo.' : 'Question copied. Paste it in Claude.' : 'Your phone refused to share this.');
 });
 
-/* ---------- a label ---------- */
-let scan = 0;
-const FIELDS = ['kcal', ...Object.keys(F.MACROS)];
-const readFields = () => Object.fromEntries(FIELDS.map(k => [k, pos(sheet.querySelector(`[name=${k}]`).value)]));
+/* ---------- a label, typed in ---------- */
+const NAMES = { kcal: 'Calories', ...Object.fromEntries(Object.keys(F.MACROS).map(k => [k, F.MACROS[k] + ', g'])), fibre: 'Fibre, g' }, typed = v => Object.fromEntries(F.FIGURES.map(k => [k, pos(v[k])]));
 function eaten() {
-  const o = readFields(), g = pos(sheet.querySelector('[name=g]').value), wrong = addsUp(o) === false ? '<p class="gap1">These figures do not add up. Check them against the label.</p>' : '';
-  if (o.kcal === null || !g) return `<p class="soft">${o.kcal === null ? 'The calories for 100 g are missing.' : 'Type the weight you ate.'}</p>${wrong}`;
+  const o = typed(Object.fromEntries(new FormData(sheet.querySelector('form')))), g = pos(sheet.querySelector('[name=g]').value), wrong = addsUp(o) === false ? '<p class="gap1">These figures do not add up. Check them against the label.</p>' : '';
+  if (o.kcal === null || !g) return `<p class="soft">${o.kcal === null ? 'Type the calories for 100 g.' : 'Type the weight you ate.'}</p>${wrong}`;
   const e = F.entry({ ...o, name: '', g: 100 }, g / 100); return `<p class="small-hero num">${kcal(e.kcal)}</p><p class="soft small">${macros(e)}</p>${wrong}`;
 }
 const count = () => { $('#labelsum').innerHTML = eaten(); };
-const say = t => { const el = $('#labelsay'); if (el) el.textContent = t; };
-function photographLabel(camera) {
-  pick(async f => {
-    const mine = ++scan; say('Reading the label. The first time takes longer.');
-    let o; try { o = readLabel(await readText(f)); } catch (e) { if (mine === scan) say('The label reader could not start. Check your connection, or type the figures.'); return; }
-    if (mine !== scan || !$('#labelsay')) return;
-    for (const k of FIELDS) sheet.querySelector(`[name=${k}]`).value = o[k] ?? '';
-    const got = FIELDS.filter(k => o[k] !== null).length;
-    say(!got ? 'Nothing could be read. Try again closer, flat and in good light, or type the figures.' : got < FIELDS.length ? 'Some figures could not be read. Fill them in from the label.' : 'Compare these with the label before you add it.'); count();
-  }, camera);
-}
-on('label-scan', () => {
-  scan++;
-  open({ title: 'Scan a label', html: `<p id="labelsay" class="soft gap1" role="status">Photograph the nutrition table, close and flat.</p>
-  <div class="row wrap gap1"><button type="button" class="btn" data-a="label-photo">Take a photo</button><button type="button" class="btn" data-a="label-library">Choose a photo</button></div>
-  <h3 class="gap2">For 100 g on the label</h3><div class="two">${field('Calories', 'kcal', '', 'inputmode="decimal" data-i="label-n" autocomplete="off"')}${Object.keys(F.MACROS).map(k => field(F.MACROS[k] + ', g', k, '', 'inputmode="decimal" data-i="label-n" autocomplete="off"')).join('')}</div>
-  ${field('Weight you ate, g', 'g', '', 'inputmode="decimal" data-i="label-n" autocomplete="off"')}<div id="labelsum" class="gap2" aria-live="polite"></div>${field('Name', 'name', '', 'autocomplete="off" placeholder="Granola"')}${check('Remember this food', 'keep', true)}`,
-    ok: to(), closed: () => { scan++; },
-    check: v => FIELDS.some(k => v[k].trim() && pos(v[k]) === null) ? 'One of the numbers cannot be read.' : pos(v.kcal) === null ? 'Type the calories for 100 g.' : pos(v.kcal) > 950 ? 'No food has more than 900 kcal for 100 g. Did you take the kJ?' : Object.keys(F.MACROS).some(k => pos(v[k]) > 100) ? '100 g cannot hold more than 100 g of something.' : !pos(v.g) ? 'Type the weight you ate.' : pos(v.g) > 5000 ? 'The most is 5,000 g.' : v.keep && !v.name.trim() ? 'Give it a name, so you can find it again.' : '',
-    save: v => { const f = { name: v.name.trim() || 'Packaged food', g: 100, ...Object.fromEntries(FIELDS.map(k => [k, pos(v[k])])) }; add(f, pos(v.g) / 100, () => { if (v.keep) { F.remember(S, f); F.countUse(S, f.name); } }); } });
-  count(); photographLabel(true);
+on('label-open', () => {
+  const input = (label, k, more = '') => field(label, k, '', `inputmode="decimal" data-i="label-n" autocomplete="off" ${more}`);
+  open({ title: 'From a label', html: `<p class="soft gap1">Copy the column for 100 g.</p><div class="two">${F.FIGURES.map((k, i) => input(NAMES[k], k, i ? '' : 'autofocus')).join('')}${input('Weight you ate, g', 'g')}</div>
+  <div id="labelsum" class="gap2" aria-live="polite"></div>${field('Name', 'name', '', 'autocomplete="off" placeholder="Granola"')}${check('Remember this food', 'keep', true)}`, ok: to(),
+    check: v => F.FIGURES.some(k => v[k].trim() && pos(v[k]) === null) ? 'One of the numbers cannot be read.' : pos(v.kcal) === null ? 'Type the calories for 100 g.' : pos(v.kcal) > 950 ? 'No food has more than 900 kcal for 100 g. Did you take the kJ?' : F.FIGURES.some(k => k !== 'kcal' && pos(v[k]) > 100) ? '100 g cannot hold more than 100 g of something.' : !pos(v.g) ? 'Type the weight you ate.' : pos(v.g) > 5000 ? 'The most is 5,000 g.' : v.keep && !v.name.trim() ? 'Give it a name, so you can find it again.' : '',
+    save: v => { const f = { name: v.name.trim() || 'Packaged food', g: 100, ...typed(v) }; add(f, pos(v.g) / 100, () => { if (v.keep) { F.remember(S, f); F.countUse(S, f.name); } }); } });
+  count();
 });
-on('label-photo', () => photographLabel(true));
-on('label-library', () => photographLabel(false));
 onInput('label-n', count);

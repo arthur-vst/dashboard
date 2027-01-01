@@ -9,7 +9,9 @@ const known = v => v !== null && v !== undefined;
 /* ---------- foods ---------- */
 /* Something that can be eaten: { key, name, kcal, protein, carbs, fat, g: grams these figures are for | null, meal?: recipe id }.
    The key finds it again: s: saved food, r: recipe, i: ingredient, e: an entry of an earlier day. */
-const values = o => Object.fromEntries(M.KEYS.map(k => [k, known(o[k]) ? o[k] : null]));
+/* Fibre is kept only where it is known: recipes, ingredients and the planner do not have it. */
+export const FIGURES = [...M.KEYS, 'fibre'];
+const values = o => ({ ...Object.fromEntries(M.KEYS.map(k => [k, known(o[k]) ? o[k] : null])), ...(known(o.fibre) ? { fibre: o.fibre } : {}) });
 const saved = f => ({ key: 's:' + f.id, name: f.name, ...values(f), g: f.g || null });
 const ofRecipe = r => ({ key: 'r:' + r.id, name: r.name, ...values(M.computeTotals(r)), g: null, meal: r.id, fr: true });
 const ofIngredient = id => { const i = M.INGREDIENTS[id]; return { key: 'i:' + id, name: i.name, kcal: i.kcal100, protein: i.protein100, carbs: i.carbs100, fat: i.fat100, g: 100, fr: true }; };
@@ -23,7 +25,7 @@ export function foodAt(S, key) {
   return f ? ofEntry(d, f) : null;
 }
 /* An entry for a day, `x` times the food. Unknown macros stay unknown. */
-export const entry = (f, x = 1) => ({ id: uid(), name: f.name, ...Object.fromEntries(M.KEYS.map(k => [k, known(f[k]) ? k === 'kcal' ? Math.round(f[k] * x) : r1(f[k] * x) : null])), ...(f.g ? { g: r1(f.g * x) } : {}), ...(f.meal ? { meal: f.meal } : {}) });
+export const entry = (f, x = 1) => ({ id: uid(), name: f.name, ...Object.fromEntries(M.KEYS.map(k => [k, known(f[k]) ? k === 'kcal' ? Math.round(f[k] * x) : r1(f[k] * x) : null])), ...(known(f.fibre) ? { fibre: r1(f.fibre * x) } : {}), ...(f.g ? { g: r1(f.g * x) } : {}), ...(f.meal ? { meal: f.meal } : {}) });
 
 /* Total of a macro on a day, and how many entries do not say. v is null when none does. */
 export function macroOf(S, d, k) {
@@ -94,7 +96,7 @@ export function countUse(S, name) { const f = S.foods.find(x => plain(x.name) ==
 /* Saves a food, or refreshes the one that has this name. */
 export function remember(S, f) {
   const o = { name: f.name, ...values(f), ...(f.g ? { g: f.g } : {}) }, was = S.foods.find(x => plain(x.name) === plain(f.name));
-  if (was) { delete was.g; Object.assign(was, o); } else S.foods.push({ id: uid(), ...o, n: 0 });
+  if (was) { delete was.g; delete was.fibre; Object.assign(was, o); } else S.foods.push({ id: uid(), ...o, n: 0 });
 }
 
 /* ---------- the plan ---------- */

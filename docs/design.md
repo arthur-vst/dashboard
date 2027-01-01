@@ -47,5 +47,6 @@ Approved in conversation on 30 December 2026.
 - Text is estimated on the phone, from typical foods and portions in `dishes.js`. Words it does not know are named, never silently dropped. The range is a rule of thumb: 25% either way for an assumed portion, 10% for a typed weight.
 - A page without a server cannot recognise a photo, and a public page cannot hold a key. The photo is shared to Claude and the answer pasted back.
 - Products come from Open Food Facts, limited to those sold in France. This is the first thing Desk sends anywhere. It takes a tap and sends only what was typed in the search.
-- Labels are read on the phone. Energy and macros have to agree (4, 4 and 9 kcal a gram), which also settles badly read figures. The person checks them before adding.
+- A label is typed in: calories, protein, carbs, fat and fibre for 100 g, and the weight eaten. A camera reader was built first and taken out the same day, at the user's request. Figures that do not add up (4, 4, 9 and 2 kcal a gram) are pointed out. Fibre as the fourth macro is our reading of "4 macros".
+- Fibre is shown for the day where foods say it. It has no goal and is not in the planner.
 - Ciqual, the French reference table, was not reachable when this was built.

@@ -1,4 +1,4 @@
-/* Photos taken in the page. They stay on the phone: a label is read here, by a copy of Tesseract in vendor/, loaded only when one is scanned. */
+/* Photos taken in the page. They stay on the phone until the person shares them. */
 /* Opens the camera, or the photo library. Call it from a tap. fn gets the picture. */
 export function pick(fn, camera = true) {
   const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; if (camera) i.capture = 'environment';
@@ -19,16 +19,4 @@ async function draw(file, most) {
 export async function small(file, most = 1600) {
   const c = await draw(file, most), b = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
   if (!b) throw Error('no picture'); return new File([b], 'meal.jpg', { type: 'image/jpeg' });
-}
-let engine = null;
-async function load() {
-  const at = f => new URL('vendor/tesseract/' + f, document.baseURI).href, { default: T } = await import(at('tesseract.esm.min.js'));
-  const w = await T.createWorker('fra', 1, { workerPath: at('worker.min.js'), corePath: at('tesseract-core-simd-lstm.wasm.js'), langPath: at('').replace(/\/$/, ''), workerBlobURL: false });
-  /* A label is one block of lines. */
-  await w.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '0' }); return w;
-}
-/* The text in a picture. Throws when the reader cannot be loaded. */
-export async function readText(file) {
-  const c = await draw(file, 2000); engine = engine || load().catch(e => { engine = null; throw e; });
-  const w = await engine; return (await w.recognize(c)).data.text;
 }

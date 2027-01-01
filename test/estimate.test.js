@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DISHES } from '../js/logic/dishes.js';
 import { estimate, asFood, readTotal, question } from '../js/logic/estimate.js';
-import { readLabel, addsUp, barcode, product } from '../js/logic/label.js';
+import { entry } from '../js/logic/food.js';
+import { addsUp, barcode, product } from '../js/logic/label.js';
 const said = (s, own) => estimate(s, own).items.map(i => [i.name, Math.round(i.g)]);
 
 test('every food in the table is found by each of its words, and its figures add up', () => {
@@ -40,13 +41,10 @@ test("Claude's answer is read", () => {
   assert.deepEqual(readTotal('Hm.\n**MEAL: Poke**\n**TOTAL:** 1,250 kcal, 35 g protein, 70.5 g carbs, 22 g fat'), { name: 'Poke', kcal: 1250, protein: 35, carbs: 70.5, fat: 22 });
   assert.equal(readTotal('pizza'), null); assert.equal(readTotal(question('pizza')).kcal, 650); assert.equal(asFood('  a  b ', { kcal: 123, protein: null, carbs: 1, fat: 2 }).kcal, 120);
 });
-test('a label is read, also with the unit taken for a 9, a lost comma or the portion first', () => {
-  const o = { kcal: 441, protein: 9.9, carbs: 62.5, fat: 15.2 };
-  assert.deepEqual(readLabel('Énergie 1852 kJ / 441 kcal 556 kJ / 132 kcal\nMatières grasses 15,2 g 4,6 g\ndont saturés 2,1 g\nGlucides 62,5 g 18,8 g\ndont sucres 19 g\nFibres 7,1 g\nProtéines 9,9 g 3 g'), o);
-  assert.deepEqual(readLabel('Energie 1852 kJ / 441 kcal\nMatieres grasses 15,29\nGlucides 625 g\nFibres 7,1 g\nProteines 9,99'), o);
-  assert.deepEqual(readLabel('Par portion 30 g Pour 100 g\nEnergie 556 kJ / 132 kcal 1852 kJ / 441 kcal\nMatieres grasses 4,6 g 15,2 g\nGlucides 18,8 g 62,5 g\nFibres 2,1 g 7,1 g\nProteines 3,0 g 9,9 g'), o);
-  assert.deepEqual(readLabel('hello'), { kcal: null, protein: null, carbs: null, fat: null });
+test('figures from a label have to add up, and fibre is kept and scaled where known', () => {
+  const o = { kcal: 441, protein: 9.9, carbs: 62.5, fat: 15.2, fibre: 7.1 };
   assert.equal(addsUp(o), true); assert.equal(addsUp({ ...o, fat: 52 }), false); assert.equal(addsUp({ ...o, fat: null }), null);
+  assert.equal(entry({ name: 'a', ...o, g: 100 }, .45).fibre, 3.2); assert.ok(!('fibre' in entry({ name: 'a', kcal: 1 })));
 });
 test('barcodes are checked, and products without calories or a name are refused', () => {
   assert.equal(barcode('3017620422003'), '3017620422003'); assert.equal(barcode('3017620422004'), null); assert.equal(barcode('250'), null);
