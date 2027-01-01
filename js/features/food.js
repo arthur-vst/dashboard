@@ -8,7 +8,6 @@ import * as F from '../logic/food.js';
 import { foodOf, waterOf, sleepOf } from '../logic/body.js';
 import { bodyPart } from './body.js';
 import { mealTicks } from './meals.js';
-import { caffeineRow } from './caffeine.js';
 
 const kcal = n => num(n) + ' kcal', litres = ml => num(ml / 1000, 2) + ' L', cl = ml => num(ml / 10) + ' cl';
 /* The day being looked at. Anywhere else, food goes on today. */
@@ -34,7 +33,7 @@ bodyPart('food', () => {
   ${g.kcal ? '' : goalsPanel()}
   ${food.length ? section('Eaten', ul(food.map(f => row(`data-a="food-edit" data-id="${esc(f.id)}" data-d="${d}"`, named(f), [f.g ? num(f.g, 1) + ' g' : '', f.protein ? num(f.protein) + ' g protein' : ''].filter(Boolean).join(', '), f.kcal === null ? 'No data' : kcal(f.kcal || 0))))) : ''}
   ${mealTicks(d) ? section('Planned', mealTicks(d)) : ''}
-  ${waterPart(d)}${d === t ? `<div class="gap2">${caffeineRow()}</div>` : ''}${trends()}`;
+  ${waterPart(d)}${trends()}`;
 });
 const goalsPanel = () => `<section class="panel"><h2>Set a daily goal</h2><p class="gap1">Pick one to start from. You can change every number later.</p>${ul(Object.keys(M.PRESETS).map(k => { const p = M.PRESETS[k]; return row(`data-a="food-goal" data-id="${k}"`, p.label, `${kcal(p.kcal)}, ${p.protein} g protein`); }))}<button class="link" data-a="go" data-page="settings">Set my own numbers</button></section>`;
 function waterPart(d) {

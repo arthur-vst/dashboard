@@ -40,4 +40,5 @@ Approved in conversation on 30 December 2026.
 - Same model: a drink counts in full at once, then halves every 7, 5 or 3.5 hours. The last call is the latest time for one more that leaves 50 mg or less at bedtime.
 - Unlike the original, drinks are saved by day, what is left from the days before counts, and the last call is given for each preset.
 - Red Bull (250 ml) and Monster (500 ml) are the European cans, 32 mg per 100 ml. The 400 mg a day comes from EFSA.
+- It is the last of the five tabs in Body, as the user asked, with a row on Today.
 - Its day runs from 04:00 to 04:00. Bedtime follows the nights entered in Sleep until one is set.

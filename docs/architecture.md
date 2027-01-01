@@ -22,7 +22,6 @@ A page with no build step and no dependencies, served as plain files from this f
 - `js/features/focus.js` exports `startFocus({ task, text, mins })`.
 - `js/features/habits.js` exports `habitRows(day)`.
 - `js/features/body.js` exports `bodyPart(id, view)`.
-- `js/features/caffeine.js` exports `caffeineRow()`.
 - `js/logic/body.js`: `waterOf`, `foodOf`, `sleepOf`.
 - `js/logic/goals.js`: `progress(S, goal, today)` gives `{ share: 0-1 | null, text, pace: 'ahead' | 'on track' | 'behind' | null }`.
 - `js/logic/money.js`: `monthly(sub)`, `nextPayment(sub, today)`.

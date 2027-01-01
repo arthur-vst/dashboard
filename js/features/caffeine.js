@@ -1,8 +1,9 @@
 /* Caffeine: one tap per drink, how much is still there now and at bedtime, and until when another one fits. */
 import { S, dayOf } from '../core/store.js';
-import { on, page, card, sample, ui, render, change, commit, open, close, sheet, field, radios, row, ul, section, fold, facts, esc, uid } from '../core/ui.js';
+import { on, card, sample, ui, render, change, commit, open, close, sheet, field, radios, row, ul, section, fold, facts, esc, uid } from '../core/ui.js';
 import { addDays, num, pos, hm } from '../core/util.js';
 import { bars } from '../core/charts.js';
+import { bodyPart } from './body.js';
 import * as C from '../logic/caffeine.js';
 
 const mg = n => num(n) + '\u00a0mg', unit = n => num(n) + '<span class="unit"> mg</span>';
@@ -44,26 +45,25 @@ function presets(s, now) {
   ${now < s.bed ? `<p class="soft small gap1">The times keep you at ${mg(C.NOTICE)} or less at ${s.bedTime}.</p>` : ''}<button class="btn gap1" data-a="caf-other">Other amount or time</button>`;
 }
 const history = d => { const data = Array.from({ length: 14 }, (_, i) => addDays(d, i - 13)).map(k => ({ d: k, v: C.total(S, k) })); return data.filter(x => x.v !== null).length > 1 ? section('Two weeks', bars({ id: 'caf-days', data, goal: C.LIMIT, fmt: mg, name: 'Caffeine per day' }).replace(', goal ', ', limit ')) : ''; };
-page('caffeine', { tab: 'body', up: 'body', name: 'Caffeine', view: () => {
-  const now = Date.now(), s = C.summary(S, now), any = s.list.length > 0; ui.part = 'food';
+bodyPart('caffeine', () => {
+  const now = Date.now(), s = C.summary(S, now), any = s.list.length > 0;
   const fig = (name, v, sub = '') => `<div><span class="soft small">${name}</span><span class="num">${v}</span>${sub ? `<span class="soft small">${sub}</span>` : ''}</div>`;
-  return `<h1>Caffeine</h1>
-  ${any ? `<p class="soft gap2">In you now, about</p><p class="hero">${unit(s.now)}</p>
+  return `${any ? `<p class="soft gap2">In you now, about</p><p class="hero">${unit(s.now)}</p>
   <div class="macros">${fig('At ' + s.bedTime, unit(s.atBed))}${fig('Today', s.total === null ? 'None' : unit(s.total), 'of ' + mg(C.LIMIT))}${fig(`Under ${mg(C.NOTICE)}`, s.clear === null ? 'Now' : C.clockText(s.clear, now))}</div>
-  ${s.total > C.LIMIT ? `<p class="gap1" role="note">${mg(s.total)} today is above ${mg(C.LIMIT)}, the daily amount considered safe for healthy adults.</p>` : ''}` : '<p class="soft gap1">Tap what you had. Desk shows how much is left now and at bedtime.</p>'}
+  ${s.total > C.LIMIT ? `<p class="gap1" role="note">${mg(s.total)} today is above ${mg(C.LIMIT)}, the daily amount considered safe for healthy adults.</p>` : ''}` : '<p class="soft gap2">Tap what you had. Desk shows how much is left now and at bedtime.</p>'}
   ${section('Add', presets(s, now))}
   ${any ? section('The day', chart(s, now)) : ''}
   ${s.today.length ? section('Taken', ul(s.today.map(x => row(`data-a="caf-edit" data-id="${esc(x.id)}" data-d="${x.d}"`, esc(x.name), x.at + (x.ms > now ? ', planned' : ''), mg(x.mg))))) : ''}
   ${section('Your settings', ul([row('data-a="caf-set"', 'Bedtime and speed', `${s.bedTime}, half gone in ${num(s.half, 1)} h`)]))}
   ${history(s.d)}
   ${fold('caf-how', 'How this is worked out', `<p class="soft small">Each drink counts in full when you take it, then halves every ${num(s.half, 1)} hours. What is left from the days before is included. In reality it takes 30 to 60 minutes to peak, and bodies differ a lot, so read it as an estimate and not as medical advice.</p><p class="soft small gap1">${mg(C.LIMIT)} a day is the European food agency's figure for healthy adults. In pregnancy it is 200 mg. Espresso is an average; cans vary by country, so check yours.</p>`)}`;
-} });
-/* The way in, from Today and from Food. */
-export const caffeineRow = () => { const now = Date.now(), s = C.summary(S, now); return ul([row('data-a="go" data-page="caffeine"', 'Caffeine', s.list.length ? `${mg(s.atBed)} left at ${s.bedTime}` : 'Espresso, Red Bull, Monster, pill', s.list.length ? mg(s.now) + ' now' : 'None yet')]); };
+});
+/* The way in from Today. */
+const caffeineRow = () => { const now = Date.now(), s = C.summary(S, now); return ul([row('data-a="go" data-page="body" data-id="caffeine"', 'Caffeine', s.list.length ? `${mg(s.atBed)} left at ${s.bedTime}` : 'Espresso, Red Bull, Monster, pill', s.list.length ? mg(s.now) + ' now' : 'None yet')]); };
 card(81, caffeineRow);
 
 /* What is left changes by the minute. */
-const minute = () => { if (ui.page === 'caffeine' && !document.hidden && !sheet.open) render(); };
+const minute = () => { if (ui.page === 'body' && ui.part === 'caffeine' && !document.hidden && !sheet.open) render(); };
 setInterval(minute, 6e4); document.addEventListener('visibilitychange', minute);
 
 sample((st, { D }) => {

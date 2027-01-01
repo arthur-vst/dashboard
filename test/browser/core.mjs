@@ -1,7 +1,7 @@
 /* What everything else rests on: the import, old data, going back, offline, copies, and nothing leaking. */
 const stamp = (days, h, m = 0) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(h, m, 0, 0); const o = -d.getTimezoneOffset(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00+${p(o / 60 | 0)}:${p(o % 60)}`; };
 const open = async (page, url) => { await page.goto(url); await page.waitForSelector('html[data-ready]'); };
-const PAGES = ['today', 'notes', 'calendar', 'free', 'body', 'exercise', 'exercises', 'workouts', 'body-weight', 'nights', 'food-add', 'caffeine', 'shopping', 'pantry', 'recipes', 'life', 'money', 'account', 'subscriptions', 'goals', 'goal', 'habits', 'habit', 'journal', 'entry', 'focus', 'people', 'person', 'review', 'ritual', 'search', 'settings'];
+const PAGES = ['today', 'notes', 'calendar', 'free', 'body', 'exercise', 'exercises', 'workouts', 'body-weight', 'nights', 'food-add', 'shopping', 'pantry', 'recipes', 'life', 'money', 'account', 'subscriptions', 'goals', 'goal', 'habits', 'habit', 'journal', 'entry', 'focus', 'people', 'person', 'review', 'ritual', 'search', 'settings'];
 export default {
   async 'the shortcut brings calendars in, and the address is cleaned'({ page, url, assert }) {
     const lines = [`${stamp(1, 10)} | ${stamp(1, 11)} | Travail | <img src=x onerror="window.hacked=1"> & co`, `event | ${stamp(1, 20)} | ${stamp(1, 23)} | Fêtes | Chez Léa`, `Sleep | ${stamp(0, 1)} | ${stamp(0, 2)} | Deep`, 'garbage | x'];
