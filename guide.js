@@ -26,7 +26,7 @@ function said(text) {
   if (!text.trim()) return '';
   const p = parsePayload(text), n = p.events.length, out = [];
   if (n) out.push(`<p><b>Desk understands ${many(n, 'event')}.</b></p>`);
-  else out.push(`<p><b>${p.health ? 'These lines come from the old Health shortcut.' : 'Desk finds no event in this.'}</b>${p.health ? ' Desk only reads calendars now. Build the new shortcut above.' : ''}</p>`);
+  else out.push(`<p><b>${p.health ? 'These lines come from the old Health shortcut.' : 'Desk finds no event in this.'}</b>${p.health ? ' Desk only reads calendars now. Add the new shortcut above.' : ''}</p>`);
   const first = text.split(/\r?\n/).filter(l => l.includes('|') && !p.bad.includes(l.trim()));
   if (n && first.every(l => !/\d[:h]\d\d/.test(l))) out.push('<p>The hours are missing, so every event would last all day. Turn on Include ISO 8601 Time for both dates.</p>');
   if (n > 1 && p.events.every(e => e.title === 'Untitled event')) out.push('<p>The titles are missing. The last variable should be Title.</p>');

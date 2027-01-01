@@ -19,84 +19,30 @@
 <main class="guide">
 <p><a class="link" href="./">Back to Desk</a></p>
 <h1>Connect your calendars</h1>
-<p>You build one small shortcut on your iPhone. When you tap it, it reads your next 60 days and opens Desk with them. It takes about ten minutes, once.</p>
-<p class="soft">Names can differ a little with your iOS version and language. Pick the closest match.</p>
+<p>Add a ready-made shortcut and allow it to read your calendars. It sends your next 60 days to Desk and changes nothing in them.</p>
 
 <details class="g-old"><summary>I already have a Desk shortcut</summary>
 <p>The one that read Health is no longer needed. Don't repair it, start fresh:</p>
 <ol>
 <li>In Shortcuts, rename the old one to <b>Old</b>.</li>
-<li>Build the new one below.</li>
+<li>Add the new one below.</li>
 <li>When it works, touch and hold the old one and delete it.</li>
 <li>If the old one has an icon on your Home Screen, remove that too.</li>
 </ol></details>
 
-<h2>What you will build</h2>
-<p>Seven actions, from top to bottom. Come back to this picture whenever you are unsure.</p>
-<div class="sc" role="img" aria-label="The finished shortcut. Find Calendar Events where Start Date is in the next 60 days, sorted by Start Date. Repeat with each item in Calendar Events. Text: Start Date, End Date, Calendar and Title with bars between them. End Repeat. Combine Repeat Results with New Lines. URL Encode Combined Text. Text: the address of Desk followed by URL Encoded Text. Open that Text.">
-  <div class="sc-b"><p><i class="sc-i">1</i><b>Find</b> <u>All Calendar Events</u> where</p><p class="sc-r"><u>Start Date</u> <u>is in the next</u> <u>60</u> <u>days</u></p><p class="sc-r">Sort by <u>Start Date</u></p><p class="sc-r">Limit <span class="sc-off"></span></p></div>
-  <div class="sc-b"><p><i class="sc-i">2</i><b>Repeat</b> with each item in <u>Calendar Events</u></p></div>
-  <div class="sc-b sc-in"><p><i class="sc-i">3</i><b>Text</b></p><p class="sc-t"><u>Start Date</u> | <u>End Date</u> | <u>Calendar</u> | <u>Title</u></p></div>
-  <div class="sc-b"><p><i class="sc-i"></i><b>End Repeat</b></p></div>
-  <div class="sc-b"><p><i class="sc-i">4</i><b>Combine</b> <u>Repeat Results</u> with <u>New Lines</u></p></div>
-  <div class="sc-b"><p><i class="sc-i">5</i><b>URL</b> <u>Encode</u> <u>Combined Text</u></p></div>
-  <div class="sc-b"><p><i class="sc-i">6</i><b>Text</b></p><p class="sc-t"><span data-addr></span><u>URL Encoded Text</u></p></div>
-  <div class="sc-b"><p><i class="sc-i">7</i><b>Open</b> <u>Text</u></p></div>
-</div>
-<p class="small soft">Grey words are choices or variables. You pick them from a list, you don't type them.</p>
-
-<h2>1. Find your events</h2>
+<h2>1. Add the shortcut</h2>
+<p><a class="btn main" id="get" href="Desk.shortcut" download="Desk.shortcut">Get the shortcut</a></p>
 <ol>
-<li>Open the <b>Shortcuts</b> app and tap <b>+</b>.</li>
-<li>Tap the name at the top and rename it <b>Desk</b>, exactly like that.</li>
-<li>Search for <b>Find Calendar Events</b> and add it.</li>
-<li>If there is no filter yet, tap <b>Add Filter</b>. Make it say <b>Start Date is in the next 60 days</b>.</li>
-<li>Set <b>Sort by</b> to <b>Start Date</b>.</li>
-<li>Leave <b>Limit</b> off.</li>
+<li>Tap <b>Download</b> if Safari asks.</li>
+<li>Open the download: tap the button next to the address, then <b>Downloads</b>, then <b>Desk</b>. It is also in the <b>Files</b> app, under Downloads.</li>
+<li>Tap <b>Add Shortcut</b>.</li>
 </ol>
 
-<h2>2. Write one line per event</h2>
-<ol>
-<li>Add <b>Repeat with Each</b>. It should say <b>Calendar Events</b>. A block named <b>End Repeat</b> comes with it.</li>
-<li>Add a <b>Text</b> action and drag it between those two blocks.</li>
-<li>Tap in the text and choose the variable <b>Repeat Item</b> above the keyboard.</li>
-<li>Tap the <b>Repeat Item</b> you just added and choose <b>Start Date</b>.</li>
-<li>Still in that panel, set <b>Date Format</b> to <b>ISO 8601</b>.</li>
-<li>Turn on <b>Include ISO 8601 Time</b>. Without it Desk doesn't get the hours.</li>
-<li>Tap after it and paste a bar:
-<div class="copy"><code id="bar"> | </code><button class="btn" data-copy="#bar" aria-label="Copy the bar">Copy</button></div></li>
-<li>Do the same for <b>End Date</b>, with the same date format, and paste a bar.</li>
-<li>Add <b>Repeat Item</b> again, choose <b>Calendar</b>, and paste a bar.</li>
-<li>Add <b>Repeat Item</b> once more and choose <b>Title</b>.</li>
-</ol>
+<h2>2. Allow your calendars</h2>
+<p><a class="btn main" id="go" href="shortcuts://run-shortcut?name=Desk">Connect now</a></p>
+<p>Your iPhone asks if the shortcut may use your calendars, then if it may open Desk. Allow both. Desk opens and says how many events arrived.</p>
 
-<h2>3. Put the lines together</h2>
-<ol>
-<li>Add <b>Combine Text</b> below <b>End Repeat</b>, not inside the repeat.</li>
-<li>Check that it says <b>Repeat Results</b> with <b>New Lines</b>.</li>
-</ol>
-
-<h2>4. Try it</h2>
-<ol>
-<li>Add <b>Show Content</b> at the end. Older iPhones call it Show Result.</li>
-<li>Tap play. Allow access to your calendars.</li>
-<li>You should see one line per event, like this:
-<p class="g-eg">2027-01-04T09:30:00+01:00 | 2027-01-04T10:30:00+01:00 | Travail | Team call</p></li>
-<li>If a line looks different, paste it in the box under <a href="#check">Check your lines</a>.</li>
-<li>When it looks right, delete <b>Show Content</b>.</li>
-</ol>
-
-<h2>5. Send them to Desk</h2>
-<ol>
-<li>Add <b>URL Encode</b>. It should say <b>Combined Text</b>.</li>
-<li>Add another <b>Text</b> action and paste this address:
-<div class="copy"><code id="addr" data-addr></code><button class="btn" data-copy="#addr" aria-label="Copy the address">Copy</button></div></li>
-<li>Right after the <b>=</b>, with no space, insert the variable <b>URL Encoded Text</b>.</li>
-<li>Add <b>Open URLs</b>. It should use that last <b>Text</b>.</li>
-<li>Tap play. Desk opens and says how many events arrived.</li>
-</ol>
-
-<h2>6. Put it on your Home Screen</h2>
+<h2>3. Put it on your Home Screen</h2>
 <ol>
 <li>Open the details of the shortcut (the <b>i</b> or the arrow by its name) and tap <b>Add to Home Screen</b>.</li>
 <li>Always open Desk with this icon.</li>
@@ -112,12 +58,82 @@
 <li>Choose your <b>Desk</b> shortcut.</li>
 </ol>
 
+<details class="g-hand" id="hand"><summary>Build it by hand instead</summary>
+<p>If the ready-made shortcut doesn't work on your iPhone, this makes the same one. It takes about ten minutes.</p>
+<p>Names can differ a little with your iOS version and language. Pick the closest match.</p>
+<h3>What you will build</h3>
+<p>Seven actions, from top to bottom. Come back to this picture whenever you are unsure.</p>
+<div class="sc" role="img" aria-label="The finished shortcut. Find Calendar Events where Start Date is in the next 60 days, sorted by Start Date. Repeat with each item in Calendar Events. Text: Start Date, End Date, Calendar and Title with bars between them. End Repeat. Combine Repeat Results with New Lines. URL Encode Combined Text. Text: the address of Desk followed by URL Encoded Text. Open that Text.">
+  <div class="sc-b"><p><i class="sc-i">1</i><b>Find</b> <u>All Calendar Events</u> where</p><p class="sc-r"><u>Start Date</u> <u>is in the next</u> <u>60</u> <u>days</u></p><p class="sc-r">Sort by <u>Start Date</u></p><p class="sc-r">Limit <span class="sc-off"></span></p></div>
+  <div class="sc-b"><p><i class="sc-i">2</i><b>Repeat</b> with each item in <u>Calendar Events</u></p></div>
+  <div class="sc-b sc-in"><p><i class="sc-i">3</i><b>Text</b></p><p class="sc-t"><u>Start Date</u> | <u>End Date</u> | <u>Calendar</u> | <u>Title</u></p></div>
+  <div class="sc-b"><p><i class="sc-i"></i><b>End Repeat</b></p></div>
+  <div class="sc-b"><p><i class="sc-i">4</i><b>Combine</b> <u>Repeat Results</u> with <u>New Lines</u></p></div>
+  <div class="sc-b"><p><i class="sc-i">5</i><b>URL</b> <u>Encode</u> <u>Combined Text</u></p></div>
+  <div class="sc-b"><p><i class="sc-i">6</i><b>Text</b></p><p class="sc-t"><span data-addr></span><u>URL Encoded Text</u></p></div>
+  <div class="sc-b"><p><i class="sc-i">7</i><b>Open</b> <u>Text</u></p></div>
+</div>
+<p class="small soft">Grey words are choices or variables. You pick them from a list, you don't type them.</p>
+
+<h3>1. Find your events</h3>
+<ol>
+<li>Open the <b>Shortcuts</b> app and tap <b>+</b>.</li>
+<li>Tap the name at the top and rename it <b>Desk</b>, exactly like that.</li>
+<li>Search for <b>Find Calendar Events</b> and add it.</li>
+<li>If there is no filter yet, tap <b>Add Filter</b>. Make it say <b>Start Date is in the next 60 days</b>.</li>
+<li>Set <b>Sort by</b> to <b>Start Date</b>.</li>
+<li>Leave <b>Limit</b> off.</li>
+</ol>
+
+<h3>2. Write one line per event</h3>
+<ol>
+<li>Add <b>Repeat with Each</b>. It should say <b>Calendar Events</b>. A block named <b>End Repeat</b> comes with it.</li>
+<li>Add a <b>Text</b> action and drag it between those two blocks.</li>
+<li>Tap in the text and choose the variable <b>Repeat Item</b> above the keyboard.</li>
+<li>Tap the <b>Repeat Item</b> you just added and choose <b>Start Date</b>.</li>
+<li>Still in that panel, set <b>Date Format</b> to <b>ISO 8601</b>.</li>
+<li>Turn on <b>Include ISO 8601 Time</b>. Without it Desk doesn't get the hours.</li>
+<li>Tap after it and paste a bar:
+<div class="copy"><code id="bar"> | </code><button class="btn" data-copy="#bar" aria-label="Copy the bar">Copy</button></div></li>
+<li>Do the same for <b>End Date</b>, with the same date format, and paste a bar.</li>
+<li>Add <b>Repeat Item</b> again, choose <b>Calendar</b>, and paste a bar.</li>
+<li>Add <b>Repeat Item</b> once more and choose <b>Title</b>.</li>
+</ol>
+
+<h3>3. Put the lines together</h3>
+<ol>
+<li>Add <b>Combine Text</b> below <b>End Repeat</b>, not inside the repeat.</li>
+<li>Check that it says <b>Repeat Results</b> with <b>New Lines</b>.</li>
+</ol>
+
+<h3>4. Try it</h3>
+<ol>
+<li>Add <b>Show Content</b> at the end. Older iPhones call it Show Result.</li>
+<li>Tap play. Allow access to your calendars.</li>
+<li>You should see one line per event, like this:
+<p class="g-eg">2027-01-04T09:30:00+01:00 | 2027-01-04T10:30:00+01:00 | Travail | Team call</p></li>
+<li>If a line looks different, paste it in the box under <a href="#check">Check your lines</a>.</li>
+<li>When it looks right, delete <b>Show Content</b>.</li>
+</ol>
+
+<h3>5. Send them to Desk</h3>
+<ol>
+<li>Add <b>URL Encode</b>. It should say <b>Combined Text</b>.</li>
+<li>Add another <b>Text</b> action and paste this address:
+<div class="copy"><code id="addr" data-addr></code><button class="btn" data-copy="#addr" aria-label="Copy the address">Copy</button></div></li>
+<li>Right after the <b>=</b>, with no space, insert the variable <b>URL Encoded Text</b>.</li>
+<li>Add <b>Open URLs</b>. It should use that last <b>Text</b>.</li>
+<li>Tap play. Desk opens and says how many events arrived.</li>
+</ol>
+</details>
+
 <h2 id="check">Check your lines</h2>
-<p>Paste what <b>Show Content</b> gave you. Nothing is saved or sent.</p>
+<p>If you built it by hand, paste what <b>Show Content</b> gave you. Nothing is saved or sent.</p>
 <textarea id="lines" rows="4" aria-label="Your lines" placeholder="2027-01-04T09:30:00+01:00 | …" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
 <div id="said" role="status" aria-live="polite"></div>
 
 <h2>If something looks wrong</h2>
+<details><summary>The shortcut can't be added or doesn't run</summary><p>Check that it is named <b>Desk</b>, without a number after it. If your iPhone refuses the file, build it by hand with the steps above.</p></details>
 <details><summary>Nothing opens, or Safari stays empty</summary><p>The address may be too long. In <b>Find Calendar Events</b>, change 60 days to 30.</p></details>
 <details><summary>Desk opens but no events arrive</summary><p>Check that <b>URL Encoded Text</b> comes right after the = sign. Then check that Shortcuts may use your calendars, in the iPhone's Settings under Privacy &amp; Security, Calendars.</p></details>
 <details><summary>Every event lasts all day</summary><p>The hours are missing. Tap Start Date in the first Text action and turn on <b>Include ISO 8601 Time</b>. Do the same for End Date.</p></details>

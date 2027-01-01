@@ -50,3 +50,9 @@ Approved in conversation on 30 December 2026.
 - A label is typed in: calories, protein, carbs, fat and fibre for 100 g, and the weight eaten. A camera reader was built first and taken out the same day, at the user's request. Figures that do not add up (4, 4, 9 and 2 kcal a gram) are pointed out. Fibre as the fourth macro is our reading of "4 macros".
 - Fibre is shown for the day where foods say it. It has no goal and is not in the planner.
 - Ciqual, the French reference table, was not reachable when this was built.
+
+**Calendar connection (changed 1 January 2027):** the user asked for Desk to just ask for reading permission, or a faster way to connect.
+- A web page cannot ask an iPhone for its calendars: only apps can. Shortcuts is an app, so a ready-made shortcut asks instead. The guide starts with it: add, allow, done.
+- The file must be signed with Apple's tool on a Mac. An unsigned one is refused, so a test checks the signature.
+- Signing in to Google was set aside: it needs a Google project, lets Desk talk to one more site, asks again when its access runs out, and misses calendars that are not in Google.
+- The hand-built steps stay, folded, in case the file is refused.

@@ -7,7 +7,7 @@ There is no account and no server. Everything you enter stays in the browser on 
 ## How data gets in
 
 - You type it. Notes understand plain writing, in English or French: `gym tomorrow 6pm`, `payer le loyer tous les mois le 3`.
-- Your iPhone calendars come in through one Apple shortcut that you build once. It opens Desk with the events after `#h=` in the address, a part that browsers never send to a server. `guide.html` explains how to build it.
+- Your iPhone calendars come in through one Apple shortcut, `Desk.shortcut`, that you add once and allow to read them. It opens Desk with the events after `#h=` in the address, a part that browsers never send to a server. `guide.html` explains how to add it, or build it by hand. The file is made by `build-shortcut.py` and must be signed on a Mac.
 - A copy saved from Settings can be loaded again, on this phone or another.
 
 - A meal can be described in your own words, `big plate of pasta with pesto, 2 eggs`. Desk estimates it on the phone from a built-in list of 325 foods and dishes. A photo of a meal goes to Claude through the share sheet, if you send it, and you paste the answer back.
