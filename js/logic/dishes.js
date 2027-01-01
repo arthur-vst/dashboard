@@ -1,6 +1,6 @@
 /* Common foods and dishes as they are eaten, for estimating a described meal. Typical figures, not exact ones.
    One line each: name | words for it, English and French | kcal, protein, carbs, fat for 100 g (or 100 ml) | usual portion, g | one piece, g | other amounts
-   Rice, pasta and the like are cooked weights, unlike the ingredients in meals.js, which are dry.
+   Rice, pasta and the like are cooked weights here; DRY below holds the same foods weighed dry.
    Other amounts: slice, bowl, glass… in g; ml: a drink; many: a portion even when written in the singular; base: what is left of it when its filling is described. */
 const TABLE = `
 Rice, cooked|rice,riz,white rice,riz blanc,basmati,riz basmati,brown rice,riz complet|130,2.7,28,0.3|180||bowl:220 cup:160
@@ -13,6 +13,7 @@ Pasta with pesto|pesto pasta,pasta pesto,pates pesto|215,6.5,27,9|300
 Pasta with tomato sauce|tomato pasta,pasta tomato sauce,pates sauce tomate,pates tomate,spaghetti sauce tomate|125,4.2,22,2.3|330
 Lasagna|lasagna,lasagne|150,8.5,13,7|350
 Mac and cheese|mac & cheese,mac n cheese,macaroni & cheese,gratin pates|190,8,20,8.5|300
+Chickpea pasta, cooked|chickpea pasta,pates pois chiches,pates lentilles,lentil pasta|155,8.5,23,2.6|220
 Ravioli|ravioli,raviolis,tortellini|180,7.5,26,5|250||many:1
 Gnocchi|gnocchi|155,4,33,0.6|250||many:1
 Noodles, cooked|noodles,nouilles,udon,soba|138,4.5,25,2|250
@@ -27,8 +28,8 @@ Buckwheat, cooked|buckwheat,sarrasin|100,3.5,20,0.7|180
 Rice cakes|rice cake,rice cakes,galettes riz,galette riz|385,8,82,2.8|20|8
 Lentils, cooked|lentils,lentilles|115,8.5,18,0.5|200
 Dahl|dahl,dal,dhal|115,6,15,3.5|300
-Chickpeas|chickpeas,pois chiches|150,8.5,22,2.6|130
-Beans|beans,kidney beans,haricots rouges,haricots blancs,black beans|120,8.3,20,0.5|130
+Chickpeas, cooked|chickpeas,pois chiches|150,8.5,22,2.6|130
+Beans, cooked|beans,kidney beans,haricots rouges,haricots blancs,black beans|120,8.3,20,0.5|130
 Baked beans|baked beans|85,4.8,15,0.5|200
 Hummus|hummus,houmous|280,7.5,14,21|50
 Falafel|falafel|310,12,30,16|100|18|many:1
@@ -329,9 +330,32 @@ Wine|wine,vin,red wine,white wine,vin rouge,vin blanc,rose,champagne,prosecco|82
 Spirits|whisky,whiskey,vodka,gin,rhum,rum,tequila,shot,pastis,ricard|235,0,0,0|40|40|ml:1 glass:40
 Cocktail|cocktail,cocktails,mojito,spritz,aperol spritz,margarita,gin tonic,pina colada|105,0.1,11,0.1|220|220|ml:1
 `;
-export const DISHES = TABLE.trim().split('\n').map(l => {
+/* What is weighed before cooking: the cooked food | kcal, protein, carbs, fat for 100 g dry | usual portion, dry. */
+const DRY = `
+Rice, cooked|350,7,77,0.6|65
+Pasta, cooked|350,12,71,1.5|90
+Chickpea pasta, cooked|352,20,52,6|80
+Noodles, cooked|350,11,71,1.8|75
+Quinoa, cooked|368,14,64,6|60
+Couscous, cooked|355,12,72,1.5|60
+Bulgur, cooked|345,12,69,1.5|60
+Lentils, cooked|350,25,60,1|70
+Chickpeas, cooked|350,20,53,6|50
+Beans, cooked|320,22,55,1.2|55
+Polenta, cooked|355,8,77,1.5|60
+Buckwheat, cooked|345,12.5,69,3|60
+`;
+const DISH = TABLE.trim().split('\n').map(l => {
   const [name, words, figures, portion, piece, more] = l.split('|'), [kcal, protein, carbs, fat] = figures.split(',').map(Number), u = {};
   const base = more && more.match(/base:(.+):(\d+)/); if (base) u.base = { name: base[1], g: +base[2] };
   for (const m of (more || '').replace(/base:.+/, '').matchAll(/(\w+):(\d+)/g)) u[m[1]] = +m[2];
   return { name, words: words.split(','), kcal, protein, carbs, fat, portion: +portion, piece: +piece || null, u };
 });
+const BEFORE = ['dry', 'dried', 'raw', 'uncooked'], AFTER = ['sec', 'seche', 'cru', 'crue', 'dry', 'raw', 'uncooked'];
+/* `dry` and `cooked` name each other. Each is also found by its state: "riz cru", "cooked rice". */
+const PAIRS = DRY.trim().split('\n').map(l => {
+  const [name, figures, portion] = l.split('|'), [kcal, protein, carbs, fat] = figures.split(',').map(Number), cooked = DISH.find(f => f.name === name), w = cooked.words;
+  const dry = { name: name.replace('cooked', 'dry'), words: w.flatMap(x => [...BEFORE.map(b => b + ' ' + x), ...AFTER.map(a => x + ' ' + a)]), kcal, protein, carbs, fat, portion: +portion, piece: null, u: { handful: 40, cup: 180 }, cooked: name };
+  cooked.dry = dry.name; cooked.words = [...w, ...w.flatMap(x => ['cooked ' + x, x + ' cuit', x + ' cuite'])]; return dry;
+});
+export const DISHES = [...DISH, ...PAIRS];

@@ -90,6 +90,8 @@ export function findFood(S, q, today) {
 }
 /* Foods of the table in dishes.js, for 100 g as eaten, found by any of their words. */
 export const common = (table, name) => { const f = table.find(x => x.name === name); return f ? { key: 't:' + f.name, name: f.name, ...values(f), g: 100, serving: f.portion } : null; };
+/* Ingredients of the recipes that the table already has, dry. */
+export const TWICE = ['riz', 'pates', 'patesPoisChiche', 'quinoa', 'lentilles', 'haricotsRouges', 'poisChiches'].map(i => 'i:' + i);
 /* The food itself comes before dishes made with it: "tomate" finds tomatoes, then tomato sauce. `as` is the word that fitted when the name does not show it. */
 const bare = s => plain(s).split(/[^\p{L}\d]+/u).filter(w => w && !/^(?:de|du|des|d|l|la|le|les|a|au|aux|of|the)$/.test(w)).map(w => w.length > 3 ? w.replace(/(?<=o)es$|[sx]$/, '') : w);
 export function findCommon(table, q, n = 8) {
@@ -101,10 +103,14 @@ export function findCommon(table, q, n = 8) {
   }).filter(a => a.s < 99).sort((a, b) => a.s - b.s);
   let l = rank(have => have.join(' ') === want.join(' ') ? 0 : !want.every(w => have.some(h => h.startsWith(w))) ? null : have[0].startsWith(want[0]) ? have.length === 1 ? 1 : 2 : 3);
   if (!l.length && want.length === 1 && want[0].length > 3) l = rank(have => have.length === 1 && close(want[0], have[0]) ? 0 : null);
+  /* Rice and the like: the dry one goes with the cooked one, before it, unless the cooked one was asked for. */
+  if (!want.some(w => /^(?:cuit|cook)/.test(w))) for (const c of l.filter(a => a.f.dry)) {
+    const dry = l.find(a => a.f.name === c.f.dry) || { f: table.find(f => f.name === c.f.dry) }; l = l.filter(a => a !== dry); l.splice(l.indexOf(c), 0, { ...dry, as: c.as });
+  }
   return l.slice(0, n).map(a => ({ ...common(table, a.f.name), ...(a.as.includes(' ') || plain(a.f.name).includes(bare(a.as)[0]) ? {} : { as: a.as }) }));
 }
 /* Shown before anything is typed. */
-export const BASICS = ['Banana', 'Apple', 'Eggs', 'Rice, cooked', 'Pasta, cooked', 'Potatoes', 'Chicken breast', 'Bread', 'Yogurt', 'Cheese', 'Milk', 'Salad with dressing'];
+export const BASICS = ['Banana', 'Apple', 'Eggs', 'Rice, dry', 'Rice, cooked', 'Pasta, dry', 'Pasta, cooked', 'Potatoes', 'Chicken breast', 'Bread', 'Yogurt', 'Cheese', 'Milk', 'Salad with dressing'];
 export const mostUsed = S => S.foods.slice().sort((a, b) => (b.n || 0) - (a.n || 0) || a.name.localeCompare(b.name)).map(saved);
 /* Counts the use of a saved food that was just eaten. */
 export function countUse(S, name) { const f = S.foods.find(x => plain(x.name) === plain(name)); if (f) f.n = (f.n || 0) + 1; }

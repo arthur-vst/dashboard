@@ -16,12 +16,12 @@ export default {
     assert.match(await main(page), /105 kcal so far/); assert.equal((await saved(page)).foods[0].n, 1);
     await page.click('[data-a=food-now]'); assert.match(await main(page), /210 kcal so far/); assert.equal((await saved(page)).foods[0].n, 2);
     await page.click('#toast button'); assert.match(await main(page), /105 kcal so far/);
-    await page.fill('#foodq', 'riz 62,5 g'); await page.click('[data-a=food-now][data-id="i:riz"]'); assert.match(await main(page), /324 kcal so far/);
-    await page.click('.back'); assert.match(await main(page), /1,476 left of/); assert.match(await main(page), /Riz\s+62.5 g/);
+    await page.fill('#foodq', 'riz 62,5 g'); await page.click('[data-a=food-now][data-id="t:Rice, dry"]'); assert.match(await main(page), /324 kcal so far/);
+    await page.click('.back'); assert.match(await main(page), /1,476 left of/); assert.match(await main(page), /Rice, dry\s+62.5 g/);
     await page.click('[data-a=food-edit]:has-text("Banane")'); await page.click('dialog [data-a=food-scale][data-v="2"]'); assert.equal(await page.inputValue('dialog [name=kcal]'), '210'); await page.fill('dialog [name=protein]', '1,5'); await save(page);
     const e = (await saved(page)).days[await day(page, 0)].food[0]; assert.equal(e.kcal, 210); assert.equal(e.protein, 1.5); assert.equal(e.fat, null);
-    await page.click('[data-a=food-edit]:has-text("Riz")'); await page.fill('dialog [name=g]', '125'); assert.equal(await page.inputValue('dialog [name=kcal]'), '438'); await page.click('dialog [data-a=food-del]');
-    assert.doesNotMatch(await main(page), /Riz/); await page.click('#toast button'); assert.match(await main(page), /Riz/);
+    await page.click('[data-a=food-edit]:has-text("Rice")'); await page.fill('dialog [name=g]', '125'); assert.equal(await page.inputValue('dialog [name=kcal]'), '438'); await page.click('dialog [data-a=food-del]');
+    assert.doesNotMatch(await main(page), /Rice/); await page.click('#toast button'); assert.match(await main(page), /Rice/);
     await page.reload(); await page.click('[data-a=body-part][data-id=food]'); assert.match(await main(page), /429 kcal/); assert.deepEqual(bad, []);
   },
   'food: calories only, empty and wrong values, names with code in them': async ({ page, url, assert }) => {

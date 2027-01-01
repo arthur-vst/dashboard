@@ -80,9 +80,9 @@ function found() {
     return (ticks ? section('Planned', ticks) : '') + group('Recent', recent) + group('Saved', other) + group('Common foods', F.BASICS.map(n => F.common(DISHES, n))) + (recent.length || other.length || ticks ? '' : `<p class="soft gap2">Type a food and its calories, like "banana 105". Desk remembers it, so next time it is one tap.</p>`);
   }
   if (barcode(q)) return shop(q);
-  const r = F.findFood(S, q, t), y = r.typed, common = F.findCommon(DISHES, y.name).map(f => y.g ? { ...f, x: y.g / 100 } : f), none = !r.yours.length && !r.recipes.length && !r.ingredients.length && !common.length;
+  const r = F.findFood(S, q, t), y = r.typed, common = F.findCommon(DISHES, y.name).map(f => y.g ? { ...f, x: y.g / 100 } : f), ingredients = r.ingredients.filter(f => !F.TWICE.includes(f.key)), none = !r.yours.length && !r.recipes.length && !ingredients.length && !common.length;
   return (y.kcal !== null ? ul([`<li><button class="tap grow" data-a="food-typed"><span class="t1">Add ${y.name ? `"${esc(y.name)}"` : 'calories only'}</span><span class="line2">${kcal(y.kcal)}</span></button>${iconBtn('plus', 'Add what you typed', 'data-a="food-typed"')}</li>`], 'gap1') : '')
-    + group('Yours', r.yours) + group('Common foods', common) + group('Recipes', r.recipes) + group('Ingredients, raw or dry weight', r.ingredients)
+    + group('Yours', r.yours) + group('Common foods', common) + group('Recipes', r.recipes) + group('Ingredients', ingredients)
     + (y.kcal === null ? `<div class="gap2">${none ? '<p class="soft">Nothing has that name yet. Add its calories after it, or fill in the details.</p>' : ''}${none && / (?:and|et|with|avec) |,|\+/.test(q) ? '<button class="btn main gap1" data-a="meal-guess" data-id="typed">Estimate this meal</button> ' : ''}<button class="btn gap1" data-a="food-new">New food "${esc(y.name.slice(0, 24))}"</button></div>` : '') + (y.name.length > 1 ? shop(y.name, y.g) : '');
 }
 /* Products sold in France, from Open Food Facts. Nothing is sent before the button is tapped. */
@@ -180,7 +180,7 @@ card(80, () => {
   <div>${fig('food', 'Eaten', k !== null && num(k) + ' <span class="unit">kcal</span>', g.kcal ? 'of ' + num(g.kcal) : '')}<button class="btn" data-a="food-open">Add food</button></div>
   <div>${fig('food', 'Water', w && litres(w), g.water ? 'of ' + litres(g.water) : '')}<button class="btn" data-a="water" data-ml="250">Add 25 cl</button></div></div>`);
 });
-finder('Food', q => { const r = F.findFood(S, q, today()); return r.yours.concat(F.findCommon(DISHES, q), r.ingredients).slice(0, 10).map(f => ({ title: named(f), sub: kcal(f.kcal) + (f.g ? ` for ${num(f.g)} g` : ''), go: `data-a="food-amount" data-id="${esc(f.key)}"` })); });
+finder('Food', q => { const r = F.findFood(S, q, today()); return r.yours.concat(F.findCommon(DISHES, q), r.ingredients.filter(f => !F.TWICE.includes(f.key))).slice(0, 10).map(f => ({ title: named(f), sub: kcal(f.kcal) + (f.g ? ` for ${num(f.g)} g` : ''), go: `data-a="food-amount" data-id="${esc(f.key)}"` })); });
 
 sample((st, { D, rnd }) => {
   Object.assign(st.settings, { kcal: 2400, protein: 150, carbs: 260, fat: 80, water: 2000 });
