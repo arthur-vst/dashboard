@@ -1,6 +1,6 @@
 # Desk
 
-A private dashboard for the iPhone, in one page: notes, calendar, habits, focus, workouts, sleep, food and meal plans, money, goals, a journal, people and birthdays, a weekly review, and a search over all of it. White or black, following the phone's appearance or your choice in Settings.
+A private dashboard for the iPhone, in one page: notes, calendar, habits, focus, workouts, sleep, food and meal plans, caffeine, money, goals, a journal, people and birthdays, a weekly review, and a search over all of it. White or black, following the phone's appearance or your choice in Settings.
 
 There is no account and no server. Everything you enter stays in the browser on your phone, and the page's security policy stops it from sending anything anywhere. Clearing the browser's data deletes it, so save a copy now and then from Settings.
 
