@@ -35,7 +35,7 @@ const index = (list, into = new Map()) => { for (const f of list) for (const w o
 const KNOWN = index(DISHES), byName = new Map(DISHES.map(f => [f.name, f]));
 
 /* At most one letter wrong, missing, extra or swapped. */
-function close(a, b) {
+export function close(a, b) {
   if (a[0] !== b[0] || Math.abs(a.length - b.length) > 1) return false;
   let i = 0; while (i < a.length && a[i] === b[i]) i++;
   const x = a.slice(i), y = b.slice(i);
