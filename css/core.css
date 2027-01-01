@@ -121,4 +121,7 @@ dialog #toast{bottom:calc(20px + env(safe-area-inset-bottom))!important}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:374px){.seg{gap:2px}.seg button{padding:0 11px;font-size:14px}}
+/* five choices on one line */
+.seg.five{flex-wrap:nowrap;justify-content:space-between;gap:0}.seg.five button{padding:0 9px}
+@media(max-width:374px){.seg.five button{padding:0 6px;font-size:13px}}
 @media(max-width:350px){.figs{grid-template-columns:1fr 1fr}}

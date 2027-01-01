@@ -48,7 +48,8 @@ function oneDay(x) {
   const o = { ...x, food: named(x.food, 'name', food) };
   only(o, 'water', number(x.water, 0, 1e5)); only(o, 'sleep', number(x.sleep, 0, 1440)); only(o, 'journal', text(x.journal) || null);
   for (const k of ['rest', 'mood']) { const n = number(x[k], 1, 5); only(o, k, Number.isInteger(n) ? n : null); }
-  for (const k of ['bed', 'up']) only(o, k, clock(x[k])); return o;
+  for (const k of ['bed', 'up']) only(o, k, clock(x[k]));
+  only(o, 'caffeine', Array.isArray(x.caffeine) ? named(list(x.caffeine, c => clock(c.at) && number(c.mg, .1, 2000)), 'name', c => ({ ...c, mg: number(c.mg) })) : null); return o;
 }
 
 /* b has the shape of blank(), cats are the categories. */
@@ -87,6 +88,7 @@ export function tidy(b, blank, cats) {
   for (const [k, lo, hi] of [['kcal', 1, 1e5], ['protein', 1, 1e4], ['carbs', 1, 1e4], ['fat', 1, 1e4], ['water', 1, 1e5], ['sleep', 1, 1440]]) g[k] = g[k] === null ? null : number(g[k], lo, hi) ?? was[k];
   g.focus = number(g.focus, 1, 600) || was.focus; g.hide = g.hide === true; g.dayFrom = Math.round(number(g.dayFrom, 0, 23) ?? was.dayFrom); g.dayTo = Math.round(number(g.dayTo, 1, 24) ?? was.dayTo);
   if (g.dayTo <= g.dayFrom) { g.dayFrom = was.dayFrom; g.dayTo = was.dayTo; }
+  g.caf = ['slow', 'typical', 'fast'].includes(g.caf) ? g.caf : was.caf; g.bed = clock(g.bed);
   only(g, 'rest', number(g.rest, 0, 3600)); for (const k of ['ritual', 'copyLater']) only(g, k, date(g[k]));
   only(g, 'skipBirthdays', Array.isArray(g.skipBirthdays) ? g.skipBirthdays.filter(x => typeof x === 'string') : null);
 

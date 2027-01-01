@@ -6,6 +6,7 @@ export const PAGES = [
   ['today', 'today home energy battery aujourd\'hui accueil'], ['notes', 'notes tasks todo to do list taches post-it'], ['calendar', 'calendar agenda events calendrier month mois'],
   ['habits', 'habits streak habitudes'], ['focus', 'focus timer pomodoro concentration minuteur'], ['body', 'training workout gym sport exercise weight entrainement muscu poids', 'training', 'Training'],
   ['body', 'sleep night bed sommeil nuit dormir', 'sleep', 'Sleep'], ['body', 'food calories kcal protein carbs fat water drink eat manger nourriture eau', 'food', 'Food'], ['body', 'meals recipes menu shopping cook cuisine recettes courses repas', 'meals', 'Meals'],
+  ['body', 'caffeine coffee espresso red bull redbull monster pill drink cafe cafeine pilule', 'caffeine', 'Caffeine'],
   ['life', 'life vie'], ['money', 'money balance account savings bank subscriptions argent compte banque epargne abonnements'], ['goals', 'goals targets objectifs buts'], ['journal', 'journal diary mood humeur carnet'],
   ['people', 'people birthday gifts friends family contacts anniversaires cadeaux amis'], ['review', 'review recap week month year stats patterns bilan semaine'], ['settings', 'settings options appearance calendars reglages parametres']
 ].map(([page, words, id, name]) => ({ page, words, id, name }));

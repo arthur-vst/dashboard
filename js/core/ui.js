@@ -139,7 +139,7 @@ export const ul = (rows, cls = '') => `<ul class="list ${cls}">${rows.join('')}<
 export const section = (title, html, right = '') => `<section>${title ? right ? `<div class="head"><h2>${title}</h2>${right}</div>` : `<h2>${title}</h2>` : ''}${html}</section>`;
 export const link = (attrs, text) => `<button type="button" class="link" ${attrs}>${text}</button>`;
 export const empty = (text, buttons = '') => `<div class="panel"><p>${text}</p>${buttons ? `<div class="row wrap gap1">${buttons}</div>` : ''}</div>`;
-export const seg = (action, map, cur) => `<div class="seg">${Object.keys(map).map(k => `<button data-a="${action}" data-id="${k}" aria-pressed="${String(cur) === k}">${map[k]}</button>`).join('')}</div>`;
+export const seg = (action, map, cur) => `<div class="seg${Object.keys(map).length > 4 ? ' five' : ''}">${Object.keys(map).map(k => `<button data-a="${action}" data-id="${k}" aria-pressed="${String(cur) === k}">${map[k]}</button>`).join('')}</div>`;
 /* Category filter shared by Notes and Calendar (ui.filter). */
 export const catChips = () => `<div class="chips gap1">${Object.keys(CAT).map(c => `<button class="chip" data-a="filter" data-id="${c}" aria-pressed="${ui.filter === c}">${CAT[c]}</button>`).join('')}</div>`;
 on('filter', b => { ui.filter = ui.filter === b.dataset.id ? null : b.dataset.id; render(); });

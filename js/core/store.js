@@ -11,7 +11,7 @@ export const blank = () => ({
   v: 2,
   tasks: [],      // see newTask in parse.js
   habits: [],     // { id, name, days: [weekdays, empty means every day], log: { day: 1 } }
-  days: {},       // { day: { water: ml, food: [{ id, name, kcal, protein, carbs, fat, meal? }], sleep: minutes, rest: 1-5, mood: 1-5, journal: '' } }
+  days: {},       // { day: { water: ml, food: [{ id, name, kcal, protein, carbs, fat, meal? }], sleep: minutes, rest: 1-5, mood: 1-5, journal: '', caffeine: [{ id, name, mg, at: 'HH:MM' }] } }
   energy: {},     // { day: 5-100 }
   events: [],     // { s, e, cal, title } from the iPhone calendars, replaced by each import
   calMap: {},     // { calendar name: category }
@@ -26,7 +26,7 @@ export const blank = () => ({
   people: [],     // { id, name, born: 'YYYY-MM-DD' | 'MM-DD' | null, every: days | null, seen: day | null, note, gifts: [{ id, text, done }] }
   focus: { active: null, log: [] },   // active: { task: id | null, text, mins, s, left?: ms when paused }, log: [{ d, mins, task, text }]
   foods: [],      // saved foods: { id, name, kcal, protein, carbs, fat, n: times used }
-  settings: { kcal: null, protein: null, carbs: null, fat: null, water: 2000, sleep: 480, hide: false, dayFrom: 8, dayTo: 22, focus: 25, countries: null },
+  settings: { kcal: null, protein: null, carbs: null, fat: null, water: 2000, sleep: 480, hide: false, dayFrom: 8, dayTo: 22, focus: 25, countries: null, caf: 'typical', bed: null },
   meals: { from: 'today', days: 7, people: 1, lunch: 30, dinner: 35, budget: 45, veg: false, plan: null, start: null, got: {}, ratings: {}, extra: [] },
   lastImport: null, // { at, count, bad: [lines], badCount }
   lastCopy: null
