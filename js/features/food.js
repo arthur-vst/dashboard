@@ -65,25 +65,25 @@ page('food-add', { tab: 'body', up: 'body', name: 'Add food', view: () => {
   const d = shown(), k = foodOf(S, d, 'kcal'); ui.part = 'food';
   return `<h1>Add food</h1><p class="soft">${near(d)}, ${k === null ? 'nothing yet' : kcal(k) + ' so far'}</p>
   <form data-f="food-find" class="gap2"><input type="search" name="q" id="foodq" data-i="food-find" value="${esc(ui.foodFind || '')}" placeholder="Banana 105, riz 150 g, barcode" aria-label="Search foods, or type a name and its calories, or a barcode" enterkeyhint="done" autocomplete="off" autocorrect="off"></form>
-  <div class="row wrap gap1"><button class="btn" data-a="meal-guess">Estimate a meal</button><button class="btn" data-a="label-open">From a label</button><button class="btn" data-a="food-new">New food</button><button class="btn" data-a="food-kcal">Calories only</button></div>
+  <div id="foodways" class="row wrap gap1"${(ui.foodFind || '').trim() ? ' hidden' : ''}><button class="btn" data-a="meal-guess">Estimate a meal</button><button class="btn" data-a="label-open">From a label</button><button class="btn" data-a="food-new">New food</button><button class="btn" data-a="food-kcal">Calories only</button></div>
   <div id="foodfound">${found()}</div>`;
 } });
 /* One food: tap the row to choose how much, or the plus to add it straight away. */
 function foodRow(f) {
   const x = f.x, id = `data-id="${esc(f.key)}"${x ? ` data-x="${x}"` : ''}`, now = x || !'iot'.includes(f.key[0]), amount = f.g ? num(f.g * (x || 1), 1) + ' g' : x && x !== 1 ? num(x, 2) + ' portions' : '';
-  return `<li><button class="tap grow" data-a="food-amount" ${id}><span class="t1">${named(f)}</span><span class="line2">${kcal(f.kcal * (x || 1))}${amount ? (now ? ', ' : ' for ') + amount : ''}</span></button>${now ? iconBtn('plus', 'Add ' + f.name, `data-a="food-now" ${id}`) : '<i class="chev" aria-hidden="true"></i>'}</li>`;
+  return `<li><button class="tap grow" data-a="food-amount" ${id}><span class="t1">${named(f)}</span><span class="line2">${f.as ? esc(f.as) + ', ' : ''}${kcal(f.kcal * (x || 1))}${amount ? (now ? ', ' : ' for ') + amount : ''}</span></button>${now ? iconBtn('plus', 'Add ' + f.name, `data-a="food-now" ${id}`) : '<i class="chev" aria-hidden="true"></i>'}</li>`;
 }
 function found() {
   const q = (ui.foodFind || '').trim(), t = today(), group = (title, l) => l.length ? section(title, ul(l.map(foodRow))) : '';
   if (!q) {
     const recent = F.eatenBefore(S, t).slice(0, 8), names = new Set(recent.map(f => plain(f.name))), other = F.mostUsed(S).filter(f => !names.has(plain(f.name))), ticks = mealTicks(shown());
-    return (ticks ? section('Planned', ticks) : '') + group('Recent', recent) + group('Saved', other) + (recent.length || other.length || ticks ? '' : `<p class="soft gap2">Type a food and its calories, like "banana 105". Desk remembers it, so next time it is one tap.</p>`);
+    return (ticks ? section('Planned', ticks) : '') + group('Recent', recent) + group('Saved', other) + group('Common foods', F.BASICS.map(n => F.common(DISHES, n))) + (recent.length || other.length || ticks ? '' : `<p class="soft gap2">Type a food and its calories, like "banana 105". Desk remembers it, so next time it is one tap.</p>`);
   }
   if (barcode(q)) return shop(q);
   const r = F.findFood(S, q, t), y = r.typed, common = F.findCommon(DISHES, y.name).map(f => y.g ? { ...f, x: y.g / 100 } : f), none = !r.yours.length && !r.recipes.length && !r.ingredients.length && !common.length;
   return (y.kcal !== null ? ul([`<li><button class="tap grow" data-a="food-typed"><span class="t1">Add ${y.name ? `"${esc(y.name)}"` : 'calories only'}</span><span class="line2">${kcal(y.kcal)}</span></button>${iconBtn('plus', 'Add what you typed', 'data-a="food-typed"')}</li>`], 'gap1') : '')
     + group('Yours', r.yours) + group('Common foods', common) + group('Recipes', r.recipes) + group('Ingredients, raw or dry weight', r.ingredients)
-    + (y.kcal === null ? `<div class="gap2">${none ? '<p class="soft">Nothing has that name yet. Add its calories after it, or fill in the details.</p>' : ''}<button class="btn gap1" data-a="food-new">New food "${esc(y.name.slice(0, 24))}"</button></div>` : '') + (y.name.length > 1 ? shop(y.name, y.g) : '');
+    + (y.kcal === null ? `<div class="gap2">${none ? '<p class="soft">Nothing has that name yet. Add its calories after it, or fill in the details.</p>' : ''}${none && / (?:and|et|with|avec) |,|\+/.test(q) ? '<button class="btn main gap1" data-a="meal-guess" data-id="typed">Estimate this meal</button> ' : ''}<button class="btn gap1" data-a="food-new">New food "${esc(y.name.slice(0, 24))}"</button></div>` : '') + (y.name.length > 1 ? shop(y.name, y.g) : '');
 }
 /* Products sold in France, from Open Food Facts. Nothing is sent before the button is tapped. */
 let asked = null; // { q, state: 'wait' | 'done' | 'failed', list }
@@ -102,7 +102,8 @@ async function lookUp(q) {
   draw();
 }
 on('food-shop', b => { lookUp(b.dataset.id); });
-onInput('food-find', el => { ui.foodFind = el.value; $('#foodfound').innerHTML = found(); });
+/* While something is typed the buttons make room, so the first results are above the keyboard. */
+onInput('food-find', el => { ui.foodFind = el.value; $('#foodways').hidden = !!el.value.trim(); $('#foodfound').innerHTML = found(); });
 onForm('food-find', v => { if (barcode(v.q)) lookUp(v.q); else if (F.readFood(v.q).kcal !== null) typed(); else if (document.activeElement) document.activeElement.blur(); });
 function typed() {
   const y = F.readFood(ui.foodFind || ''); if (y.kcal === null) return; if (y.kcal > 1e4) return toast(badKcal(y.kcal));
@@ -179,7 +180,7 @@ card(80, () => {
   <div>${fig('food', 'Eaten', k !== null && num(k) + ' <span class="unit">kcal</span>', g.kcal ? 'of ' + num(g.kcal) : '')}<button class="btn" data-a="food-open">Add food</button></div>
   <div>${fig('food', 'Water', w && litres(w), g.water ? 'of ' + litres(g.water) : '')}<button class="btn" data-a="water" data-ml="250">Add 25 cl</button></div></div>`);
 });
-finder('Food', q => { const r = F.findFood(S, q, today()); return r.yours.concat(r.ingredients).slice(0, 8).map(f => ({ title: named(f), sub: kcal(f.kcal) + (f.g ? ` for ${num(f.g)} g` : ''), go: `data-a="food-amount" data-id="${esc(f.key)}"` })); });
+finder('Food', q => { const r = F.findFood(S, q, today()); return r.yours.concat(F.findCommon(DISHES, q), r.ingredients).slice(0, 10).map(f => ({ title: named(f), sub: kcal(f.kcal) + (f.g ? ` for ${num(f.g)} g` : ''), go: `data-a="food-amount" data-id="${esc(f.key)}"` })); });
 
 sample((st, { D, rnd }) => {
   Object.assign(st.settings, { kcal: 2400, protein: 150, carbs: 260, fat: 80, water: 2000 });

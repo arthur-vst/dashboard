@@ -7,8 +7,17 @@ const shot = async (context, html) => { const p = await context.newPage(); await
 const choose = async (page, tap, buffer) => { const [c] = await Promise.all([page.waitForEvent('filechooser'), tap()]); await c.setFiles({ name: 'p.png', mimeType: 'image/png', buffer }); };
 
 export default {
+  'basic foods are suggested before typing and on top while typing, in both languages, also in the main search': async ({ page, url, assert }) => {
+    await open(page, url); await page.click('[data-a=food-open]'); assert.match(await page.innerText('#foodfound'), /Common foods\s+Banana[^]*Rice, cooked/);
+    for (const [q, name] of [['banana', 'Banana'], ['banane', 'Banana'], ['rice', 'Rice, cooked'], ['riz', 'Rice, cooked'], ['tomate', 'Tomato'], ['farine', 'Flour'], ['bannane', 'Banana']]) {
+      await page.fill('#foodq', q); const first = page.locator('#foodfound li').first(); assert.ok((await first.innerText()).startsWith(name), q); const b = await first.boundingBox(); assert.ok(b.y + b.height < 400, `${q} ends at ${b.y + b.height}`);
+    }
+    await page.fill('#foodq', 'banana and rice'); await page.click('[data-a=meal-guess][data-id=typed]'); assert.match(await page.innerText('#mealsum'), /340 kcal/); await page.click('dialog [data-a=close]');
+    await page.fill('#foodq', ''); assert.equal(await page.isVisible('#foodways'), true);
+    await page.click('nav [data-page=today]'); await page.click('[data-page=search]'); await page.fill('main input', 'banane'); await page.click('#search-results :text("Banana")'); await page.waitForSelector('dialog :text("Add to today")');
+  },
   'common foods are in the search, by their French name too, as eaten': async ({ page, url, assert }) => {
-    await open(page, url); await page.click('[data-a=food-open]'); await page.fill('#foodq', 'riz 150 g'); const t = await page.innerText('#foodfound'); assert.match(t, /Common foods\s+Rice, cooked\s+195 kcal, 150 g/); assert.match(t, /raw or dry weight\s+Riz\s+525 kcal/);
+    await open(page, url); await page.click('[data-a=food-open]'); await page.fill('#foodq', 'riz 150 g'); const t = await page.innerText('#foodfound'); assert.match(t, /Common foods\s+Rice, cooked\s+riz, 195 kcal, 150 g/); assert.match(t, /raw or dry weight\s+Riz\s+525 kcal/);
     await page.fill('#foodq', 'skyr'); await page.click('[data-a=food-amount]'); await page.click('dialog [data-a=food-set]:has-text("1 portion")'); await save(page); const [e] = await eaten(page); assert.deepEqual([e.name, e.kcal, e.g], ['Skyr', 93, 150]);
   },
   'a described meal: figures, unknown words, size, remember': async ({ page, url, assert }) => {

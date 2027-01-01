@@ -1,6 +1,6 @@
 /* A meal described or photographed, and the figures of a label. */
 import { S } from '../core/store.js';
-import { $, on, onInput, open, sheet, field, area, check, toast, esc } from '../core/ui.js';
+import { $, ui, on, onInput, open, sheet, field, area, check, toast, esc } from '../core/ui.js';
 import { num, pos, today, longDay } from '../core/util.js';
 import * as F from '../logic/food.js';
 import * as E from '../logic/estimate.js';
@@ -33,12 +33,12 @@ const draw = () => { $('#mealsum').innerHTML = result(box().value); };
 const claude = () => photo ? `<img class="mealphoto" src="${picture}" alt="Your meal"><p class="soft small gap1">Desk cannot recognise a photo by itself. Send it to Claude, copy the answer, and paste it in the box above.</p><div class="row wrap gap1"><button type="button" class="btn main" data-a="meal-send">Send to Claude</button><button type="button" class="btn" data-a="meal-photo">Another photo</button></div>`
   : '<div class="row wrap gap1"><button type="button" class="btn" data-a="meal-photo">Take a photo</button><button type="button" class="btn" data-a="meal-library">Choose a photo</button><button type="button" class="btn" data-a="meal-send">Ask Claude</button></div>';
 const forget = () => { if (picture) URL.revokeObjectURL(picture); photo = null; picture = ''; };
-on('meal-guess', () => {
-  forget(); size = 1;
-  open({ title: 'Estimate a meal', html: `${area('What did you eat?', 'meal', '', 'rows="3" data-i="meal-text" autofocus')}<div id="mealphoto" class="gap1">${claude()}</div><div id="mealsum" class="gap2" aria-live="polite">${result('')}</div>${check('Remember this meal', 'keep', false)}`,
+on('meal-guess', b => {
+  forget(); size = 1; const typed = b.dataset.id === 'typed' ? ui.foodFind || '' : '';
+  open({ title: 'Estimate a meal', html: `${area('What did you eat?', 'meal', typed, 'rows="3" data-i="meal-text" autofocus')}<div id="mealphoto" class="gap1">${claude()}</div><div id="mealsum" class="gap2" aria-live="polite">${result(typed)}</div>${check('Remember this meal', 'keep', false)}`,
     ok: to(), closed: forget,
     check: v => { const { food } = guess(v.meal); return food ? badKcal(food.kcal) : photo && !v.meal.trim() ? "Send the photo to Claude, then paste its answer in the box." : 'Describe the meal with at least one food Desk knows, or ask Claude.'; },
-    save: v => { const { food } = guess(v.meal); add(food, 1, () => { if (v.keep) { F.remember(S, food); F.countUse(S, food.name); } }); } });
+    save: v => { const { food } = guess(v.meal); ui.foodFind = ''; add(food, 1, () => { if (v.keep) { F.remember(S, food); F.countUse(S, food.name); } }); } });
 });
 onInput('meal-text', draw);
 on('meal-size', b => { size = +b.dataset.v; draw(); const c = sheet.querySelector(`[data-a=meal-size][data-v="${b.dataset.v}"]`); if (c) c.focus(); });

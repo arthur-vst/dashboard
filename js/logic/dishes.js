@@ -22,6 +22,9 @@ Quinoa, cooked|quinoa|120,4.4,21,1.9|180
 Couscous, cooked|semolina,semoule|125,4,24,0.5|180
 Couscous with meat|couscous|130,7.5,15,4.5|500
 Bulgur, cooked|bulgur,boulgour,ble|95,3.3,19,0.5|180
+Polenta, cooked|polenta|75,1.8,15.5,0.4|250
+Buckwheat, cooked|buckwheat,sarrasin|100,3.5,20,0.7|180
+Rice cakes|rice cake,rice cakes,galettes riz,galette riz|385,8,82,2.8|20|8
 Lentils, cooked|lentils,lentilles|115,8.5,18,0.5|200
 Dahl|dahl,dal,dhal|115,6,15,3.5|300
 Chickpeas|chickpeas,pois chiches|150,8.5,22,2.6|130
@@ -78,6 +81,9 @@ Minced beef patty|minced beef,ground beef,beef patty,steak hache,viande hachee,b
 Steak tartare|tartare,steak tartare,tartare boeuf|165,19,2,9|200
 Beef stew|stew,beef stew,boeuf bourguignon,bourguignon,pot feu,blanquette,blanquette veau|120,12,4,6|350
 Meatballs|meatball,meatballs,boulettes,boulettes viande,boulette|225,16,8,14.5|150|30
+Rabbit|rabbit,lapin|165,28,0,5.8|150
+Liver|liver,foie,foie veau|165,24,4,5.8|130
+Crab|crab,crabe,surimi|100,13,8,1.8|80
 Veal|veal,veau,escalope veau|175,28,0,7|140
 Lamb|lamb,agneau,gigot,lamb chops,cotelettes agneau|250,25,0,17|150
 Pork|pork,porc,pork chop,cote porc,filet mignon,roti porc|200,27,0,10|150
@@ -149,6 +155,18 @@ Cabbage|cabbage,chou,choux bruxelles,brussels sprouts,kale|32,2,5,0.3|150
 Sweetcorn|corn,sweetcorn|95,3.2,18,1.5|80|150|many:1
 Onion|onion,onions,oignon,oignons|42,1.1,8.5,0.2|40
 Leeks|leek,leeks,poireau,poireaux,asparagus,asperges|30,1.8,4.5,0.3|150
+Beetroot|beetroot,beet,betterave,betteraves|45,1.6,8.5,0.2|120
+Radish|radish,radishes,radis|16,0.8,2.5,0.1|80|8|many:1
+Celery|celery,celeri,celeri branche|16,0.8,2,0.2|80
+Celeriac|celeriac,celeri rave|38,1.4,5.5,0.3|130
+Fennel|fennel,fenouil|28,1.2,4.5,0.2|150
+Artichoke|artichoke,artichaut,artichauts|44,3,6.5,0.3|120|120
+Pumpkin|pumpkin,squash,courge,potiron,potimarron,butternut,citrouille|38,1,7.5,0.1|200
+Turnip|turnip,turnips,navet,navets,parsnip,panais|38,0.9,7.5,0.2|150
+Endive|endive,endives,chicory|17,1,2.4,0.1|120|120
+Garlic|garlic,ail|140,6.2,28,0.5|4|4
+Ginger|ginger,gingembre|75,1.8,15,0.8|5
+Edamame|edamame|120,11.5,7,5|100
 Avocado|avocado,avocat,avocados,avocats|165,2,2.5,16|100|140
 Guacamole|guacamole,guaca|160,1.9,5,14.5|60
 Avocado toast|avocado toast,toast avocat,tartine avocat|210,5.5,20,11.8|150|150
@@ -221,6 +239,15 @@ Fruit|fruit,fruits|55,0.7,12,0.3|130|130
 Fruit salad|fruit salad,salade fruits|60,0.6,13.5,0.2|180
 Stewed fruit|compote,applesauce,stewed fruit|65,0.3,15,0.2|100|100
 Dried fruit|dried fruit,fruits secs,raisins secs,dates,datte,dattes,figues seches|285,2.5,66,0.5|35|8|many:1
+Plum|plum,plums,prune,prunes,mirabelle,mirabelles|48,0.7,10.5,0.2|100|50
+Fig|fig,figs,figue,figues|70,0.9,15.5,0.3|100|50
+Lemon|lemon,lemons,lime,limes,citron,citrons|35,0.9,6.5,0.3|60|60
+Pomegranate|pomegranate,grenade|75,1.4,15,1|130|200
+Papaya|papaya,papaye|42,0.5,9.3,0.2|200
+Lychee|lychee,lychees,litchi,litchis|66,0.9,15,0.3|100|12|many:1
+Passion fruit|passion fruit,fruit passion,fruits passion|76,2.2,15,0.7|40|20
+Coconut|coconut,noix coco,coco,coco rape|360,3.5,9,34|40
+Seeds|seeds,graines,chia,chia seeds,graines chia,flax seeds,graines lin,sunflower seeds,graines tournesol,pumpkin seeds,graines courge,sesame|560,20,14,47|15||tbsp:10
 Nuts|nuts,noix,almonds,amandes,cashews,noix cajou,hazelnuts,noisettes,walnuts,pistachios,pistaches|610,18,13,53|30|1.3|handful:30
 Peanuts|peanuts,cacahuetes|600,26,13,49|30||handful:30
 Peanut butter|peanut butter,beurre cacahuete,almond butter,puree amande|600,25,15,49|20
@@ -256,6 +283,12 @@ Christmas log|buche,buche noel,yule log|330,4.5,40,17|90|90|slice:90
 Rice pudding|riz lait,riz au lait,rice pudding|130,3.5,21,3.5|150
 Ice cream|ice cream,glace,glaces,gelato,magnum|210,3.5,25,10.8|100|80|scoop:55 many:1
 Sorbet|sorbet|125,0.3,30.5,0.1|100||scoop:55
+Flour|flour,farine,wheat flour,farine ble|350,10,73,1.1|50||tbsp:10 cup:125
+Cornstarch|cornstarch,cornflour,maizena,fecule|350,0.3,87,0.1|15||tbsp:10
+Breadcrumbs|breadcrumbs,chapelure|375,12,74,3|20||tbsp:8
+Coconut milk|coconut milk,lait coco|195,1.9,3.5,19.5|100
+Mascarpone|mascarpone|400,5,4,41|40
+Ricotta|ricotta|145,9,4,10.5|60
 Butter|butter,beurre|740,0.7,0.7,82|10
 Olive oil|oil,olive oil,huile,huile olive|890,0,0,99|10||tbsp:13 tsp:5
 Oil from frying|fried,deep fried,frit|890,0,0,99|10

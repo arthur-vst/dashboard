@@ -39,3 +39,4 @@ dialog h3{font-size:17px;font-weight:500}
 .cooknav{margin-top:24px}.cooknav .btn{min-height:56px;border-radius:28px;font-size:17px}
 .cook{padding-bottom:64px}
 #dock .cookline{display:flex;gap:10px;align-items:center;padding:0;min-width:0}.cookline .cut{font-weight:400;opacity:.7}
+#foodways[hidden]{display:none}
